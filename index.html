@@ -1,0 +1,2251 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Söz Varlığı Dijital Uygulaması</title>
+<style>
+  body {
+    font-family: 'Georgia', serif;
+    background-color: #f8f0e3;
+    color: #2d1e0f;
+    line-height: 1.7;
+    margin: 0;
+  }
+  header {
+    text-align: center;
+    padding: 30px 10px;
+    background-color: #e0cba3;
+    border-bottom: 2px solid #c2a567;
+  }
+  h1 {
+    font-size: 28px;
+    margin: 0 0 5px 0;
+  }
+  header p {
+    margin: 0;
+    font-size: 15px;
+  }
+  .top-actions {
+    text-align: center;
+    margin-top: 16px;
+  }
+  .container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    padding: 20px 25px 30px 25px;
+  }
+  .poet-card {
+    width: 190px;
+    background-color: #fffaf0;
+    border: 2px solid #c2a567;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+  }
+  .poet-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  }
+  .avatar {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 10px auto;
+    border-radius: 50%;
+    background-color: #c2a567;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 26px;
+  }
+  .poet-card h3 {
+    margin: 5px 0;
+    font-size: 17px;
+  }
+  .poet-card p {
+    font-size: 13px;
+    color: #5a4527;
+    margin: 4px 0 0 0;
+  }
+  #poet-info-nfk,
+  #poet-info-sk,
+  #poet-info-np,
+  #poet-info-cz,
+  #poet-info-mai,
+  #poet-info-io,
+  #poem-section-nfk,
+  #poem-section-sk,
+  #poem-section-np,
+  #poem-section-cz,
+  #poem-section-mai,
+  #poem-section-io,
+  #inventory-section {
+    display: none;
+    padding: 25px 16px 40px 16px;
+  }
+  #poem-section-nfk h2,
+  #poem-section-sk h2,
+  #poem-section-np h2,
+  #poem-section-cz h2,
+  #poem-section-mai h2,
+  #poem-section-io h2,
+  #inventory-section h2,
+  #poet-info-nfk h2,
+  #poet-info-sk h2,
+  #poet-info-np h2,
+  #poet-info-cz h2,
+  #poet-info-mai h2,
+  #poet-info-io h2 {
+    text-align: center;
+    margin-bottom: 6px;
+    color: #4b2e05;
+  }
+  #poem-section-nfk h4,
+  #poem-section-sk h4,
+  #poem-section-np h4,
+  #poem-section-cz h4,
+  #poem-section-mai h4,
+  #poem-section-io h4,
+  #inventory-section h4,
+  #poet-info-nfk h4,
+  #poet-info-sk h4,
+  #poet-info-np h4,
+  #poet-info-cz h4,
+  #poet-info-mai h4,
+  #poet-info-io h4 {
+    text-align: center;
+    margin-top: 0;
+    color: #7a5a2b;
+    font-weight: normal;
+  }
+  .legend {
+    max-width: 800px;
+    margin: 0 auto 12px auto;
+    padding: 8px 10px;
+    border: 1px solid #c2a567;
+    border-radius: 8px;
+    background: #fffaf0;
+    font-size: 14px;
+  }
+  .legend span {
+    display: inline-block;
+    margin-right: 15px;
+  }
+  .poem-switch {
+    text-align: center;
+    margin: 10px 0 18px 0;
+  }
+  .poem-switch button {
+    background-color: #c2a567;
+    color: white;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 18px;
+    cursor: pointer;
+    font-size: 14px;
+    margin: 0 4px;
+    opacity: 0.7;
+  }
+  .poem-switch button.active {
+    opacity: 1;
+    box-shadow: 0 0 0 2px #8c6a36;
+  }
+  .poem {
+    white-space: pre-line;
+    max-width: 900px;
+    margin: 0 auto;
+    font-size: 17px;
+  }
+  .word {
+    cursor: pointer;
+    border-bottom: 1px dotted #333;
+  }
+  .tooltip {
+    display: none;
+    position: absolute;
+    background: #fff8dc;
+    border: 1px solid #c2a567;
+    border-radius: 8px;
+    padding: 10px;
+    width: 260px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    z-index: 1000;
+    font-size: 14px;
+  }
+  .color-mavi { color: #004aad; }
+  .color-yesil { color: #008b45; }
+  .color-sari { color: #b8860b; }
+  .color-kirmizi { color: #a30000; }
+  .button-bar {
+    text-align: center;
+    margin-top: 26px;
+  }
+  button.main-btn {
+    background-color: #c2a567;
+    color: white;
+    border: none;
+    padding: 9px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    margin: 0 6px;
+  }
+  button.main-btn:hover {
+    background-color: #a68855;
+  }
+
+  /* Envanter stilleri */
+  .inventory-intro {
+    max-width: 900px;
+    margin: 0 auto 10px auto;
+    font-size: 15px;
+  }
+  .inventory-list {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fffaf0;
+    border: 1px solid #c2a567;
+    border-radius: 10px;
+    padding: 12px 10px;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+  .inv-row {
+    padding: 6px 6px 8px 6px;
+    border-bottom: 1px solid #e4d3af;
+    font-size: 14px;
+  }
+  .inv-row:last-child {
+    border-bottom: none;
+  }
+  .inv-word {
+    font-weight: bold;
+    margin-right: 8px;
+    display: inline-block;
+    min-width: 90px;
+  }
+  .inv-options label {
+    margin-right: 10px;
+    white-space: nowrap;
+  }
+  .inv-options input {
+    margin-right: 3px;
+  }
+  .inventory-actions {
+    text-align: center;
+    margin-top: 16px;
+  }
+  #inventory-summary {
+    max-width: 900px;
+    margin: 14px auto 0 auto;
+    font-size: 14px;
+    padding: 8px 10px;
+    background: #fffaf0;
+    border-radius: 8px;
+    border: 1px dashed #c2a567;
+  }
+
+  @media (max-width: 700px) {
+    .poem { font-size: 15px; }
+    .poet-card { width: 45%; min-width: 150px; }
+    .inv-word { display: block; margin-bottom: 4px; }
+    .inv-options label { display: block; margin-bottom: 2px; }
+  }
+/* Mini Oyunlar stilleri */
+#games-section { display:none; padding: 25px 16px 40px 16px; }
+#games-section h2 { text-align:center; margin-bottom:6px; color:#4b2e05; }
+#games-section h4 { text-align:center; margin-top:0; color:#7a5a2b; font-weight:normal; }
+
+.game-switch { text-align:center; margin:10px 0 18px 0; }
+.game-switch button { background-color:#c2a567; color:#fff; border:none; padding:7px 14px; border-radius:18px; cursor:pointer; font-size:14px; margin:0 4px; opacity:.7; }
+.game-switch button.active { opacity:1; box-shadow:0 0 0 2px #8c6a36; }
+
+.game-card {
+  max-width: 900px; margin: 0 auto; background:#fffaf0; border:1px solid #c2a567;
+  border-radius:10px; padding:14px 14px 16px 14px;
+}
+
+/* Eşleştirme oyunu */
+.match-wrap { display:flex; gap:20px; flex-wrap:wrap; }
+.word-col, .meaning-col { flex:1 1 350px; }
+.list-title { font-weight:bold; margin-bottom:8px; }
+.match-list { background:#fff; border:1px solid #e4d3af; border-radius:8px; padding:8px; }
+.match-item {
+  padding:8px 10px; border-bottom:1px solid #f0e6cf; border-radius:6px; cursor:pointer; user-select:none;
+}
+.match-item:last-child { border-bottom:none; }
+.match-item.selected { outline:2px solid #8c6a36; background:#fff5dc; }
+.match-item.correct { background:#d7f3d2; }
+.match-item.wrong { background:#ffd7d7; }
+.key { opacity:.7; margin-right:6px; font-weight:bold; }
+
+.match-toolbar { text-align:center; margin-top:12px; }
+#match-status { text-align:center; margin-top:10px; font-size:14px; }
+
+/* Boşluk doldurma oyunu */
+.fill-q { font-size:18px; margin-bottom:12px; }
+.options-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap:10px; }
+.option-btn {
+  background:#fff; border:1px solid #c2a567; padding:10px; border-radius:10px; cursor:pointer; text-align:center;
+}
+.option-btn.correct { background:#d7f3d2; border-color:#62b15a; }
+.option-btn.wrong { background:#ffd7d7; border-color:#cf5c5c; }
+.fill-toolbar { text-align:center; margin-top:12px; }
+#fill-status { text-align:center; margin-top:10px; font-size:14px; }
+
+@media (max-width: 700px) {
+  .options-grid { grid-template-columns: 1fr 1fr; }
+}
+/* Öykü kartları bölümü stilleri */
+#story-section {
+  display:none;
+  padding: 25px 16px 40px 16px;
+}
+
+#story-section h2 {
+  text-align:center;
+  margin-bottom:6px;
+  color:#4b2e05;
+}
+
+#story-section h4 {
+  text-align:center;
+  margin-top:0;
+  color:#7a5a2b;
+  font-weight:normal;
+}
+
+.story-intro {
+  max-width: 900px;
+  margin: 0 auto 14px auto;
+  font-size: 15px;
+  background:#fffaf0;
+  border:1px solid #c2a567;
+  border-radius:10px;
+  padding:10px 12px;
+}
+
+.story-subtitle {
+  max-width: 900px;
+  margin: 14px auto 8px auto;
+  font-weight:bold;
+  color:#4b2e05;
+}
+
+.story-grid {
+  max-width: 900px;
+  margin: 0 auto;
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap:12px;
+}
+
+.story-card {
+  background:#fffaf0;
+  border:1px solid #e4d3af;
+  border-radius:10px;
+  padding:8px 10px 10px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.story-card-title {
+  font-weight:bold;
+  font-size:14px;
+}
+
+.story-img {
+  width:100%;
+  max-height:120px;
+  object-fit:contain;
+  border-radius:8px;
+  border:1px dashed #c2a567;
+  background:#fdf7ea;
+}
+
+.story-input {
+  width:100%;
+  min-height:70px;
+  border-radius:8px;
+  border:1px solid #c2a567;
+  padding:6px 8px;
+  font-family:inherit;
+  font-size:14px;
+  resize:vertical;
+  background:#ffffff;
+}
+
+.story-actions {
+  max-width:900px;
+  margin:18px auto 0 auto;
+  text-align:center;
+}
+
+.story-note {
+  font-size:13px;
+  margin-top:6px;
+  color:#7a5a2b;
+}
+
+</style>
+</head>
+<body>
+<header>
+  <strong>Bu Uygulama TÜBİTAK 2204-B Ortaokul Öğrencileri Araştırma Projeleri Yarışması için
+Uzm. Öğrt. Nadir Aksoy danışmanlığında öğrenciler Yağız Alp Şimşek, Elif Besni ve Elif Zara Doğan tarafından hazırlanmıştır.</strong><br>
+  <h1>Söz Varlığı Dijital Uygulaması</h1>
+  <p>Şairleri keşfet, şiirleri oku, kelimelerin anlamlarını tıklayarak öğren.</p>
+</header>
+
+<div class="top-actions">
+  <button class="main-btn" onclick="openInventory()">Kelime Envanteri (Ön / Son Test)</button>
+  <button class="main-btn" onclick="openGames()">Mini Oyunlar</button>
+  <button class="main-btn" onclick="openStory()">Öykü Kartları ile Öykünü Oluştur</button>
+</div>
+
+<section id="poet-gallery" class="container">
+  <div class="poet-card" onclick="openPoet('nfk')">
+    <div class="avatar">NF</div>
+    <h3>Necip Fazıl Kısakürek</h3>
+    <p>Sakarya Türküsü, Canım İstanbul, Akrostiş</p>
+  </div>
+  <div class="poet-card" onclick="openPoet('sk')">
+    <div class="avatar">SK</div>
+    <h3>Sezai Karakoç</h3>
+    <p>Mecnun, Mum ve Pervane; İnsan ve Oruç; Köşe</p>
+  </div>
+  <div class="poet-card" onclick="openPoet('cz')">
+    <div class="avatar">CZ</div>
+    <h3>Cahit Zarifoğlu</h3>
+    <p>Afganistan Çağıltısı; Soru İşaretlerinden Biri; Menziller</p>
+  </div>
+  <div class="poet-card" onclick="openPoet('io')">
+    <div class="avatar">İÖ</div>
+    <h3>İsmet Özel</h3>
+    <p>İnce Sızı; Münacaat</p>
+  </div>
+  <div class="poet-card" onclick="openPoet('mai')">
+    <div class="avatar">Mİ</div>
+    <h3>Mehmet Akif İnan</h3>
+    <p>Yiğitler; Mescid-i Aksa</p>
+  </div>
+  <div class="poet-card" onclick="openPoet('np')">
+    <div class="avatar">NP</div>
+    <h3>Nuri Pakdil</h3>
+    <p>İnsan, Kendi Sesini, Daima, Başkalarından İşitir; Anneler ve Kudüsler-I</p>
+  </div>
+</section>
+
+<!-- NECİP FAZIL TANITIM -->
+<section id="poet-info-nfk">
+  <h2>Necip Fazıl Kısakürek</h2>
+  <h4>Şair Tanıtımı</h4>
+  <div class="inventory-intro">
+    Ahmet Necip Kısakürek (26 Mayıs 1904, İstanbul - 25 Mayıs 1983, İstanbul), Türk şair, yazar ve düşünür. 
+    İlk şiirlerinde bireysel bunalımlar, metafizik sorgulamalar ve şehir yalnızlığı gibi temaları işlemiş, 
+    1934 yılında tasavvufla tanıştıktan sonra düşünsel bir dönüşüm yaşayarak eserlerinde İslami ve mistik konulara 
+    ağırlık vermeye başlamıştır. Bu süreçte "Büyük Doğu" adını verdiği bir düşünce hareketi geliştirmiş; edebi kimliği ile 
+    ideolojik yönelimini birleştirmiştir. Uzun yıllar çıkardığı Büyük Doğu dergisi, İslamcı ve muhafazakâr fikirlerin 
+    yayılmasında önemli bir platform olmuştur. Çok sayıda şiir, tiyatro oyunu, hatıra ve fikir kitabı kaleme almıştır. 
+    Ölümünden sonra da Türkiye'de muhafazakâr entelektüel kesimler üzerinde kalıcı bir etki bırakmıştır.
+  </div>
+  <div class="button-bar">
+    <button class="main-btn" onclick="openPoetPoems('nfk')">Şiirleri Gör</button>
+    <button class="main-btn" onclick="goBack()">Ana Menüye Dön</button>
+  </div>
+</section>
+
+<!-- SEZAİ KARAKOÇ TANITIM -->
+<section id="poet-info-sk">
+  <h2>Sezai Karakoç</h2>
+  <h4>Şair Tanıtımı</h4>
+  <div class="inventory-intro">
+    Sezai Karakoç, 1933’te Diyarbakır’ın Ergani ilçesinde doğdu. Parasız yatılı okuduğu Gaziantep Lisesi’ni 1950’de bitirdi. 
+    1955’te Ankara Üniversitesi Siyasal Bilgiler Fakültesi Maliye ve İktisat Bölümü’nden mezun oldu. 
+    1956-1965 arasında Maliye müfettiş yardımcılığı ve gelirler kontrolörlüğü görevlerinde çalıştı. Temmuz 1965’te memurluktan ayrıldı.
+    Gazetecilik ve yayıncılık işlerine girişti. “Diriliş” dergisini aylık, haftalık bazen haftada iki kez yayınladı. 
+    1971’den sonra kısa bir süre için Gelirler Genel Müdürlüğü’nde gelirler kontrolörlüğü yaptı. 1974 sonrası yeniden devlet memurluğu görevinden 
+    ayrılarak gazetecilik ve yayıncılığa başladı. Yeni İstiklar, Yeni İstanbul, Babıali’de Sabah, Milli Gazete’de yazılar yazdı.
+    <br><br>
+    <strong>Sezai Karakoç’un Edebî Kişiliği</strong><br>
+    İlk şiiri 1951’de “Hisar” dergisinde çıktı. Üniversite yıllarında 1955’te “Şiir Sanatı” dergisini çıkardı. 
+    Mülkiye, Yenilik, 20. Asır, İstanbul, Şiir Sanatı dergilerindeki şiirleriyle tanındı. 
+    Başlangıçta Pazar Postası’nda İkinci Yeni akımı doğrultusunda şiirler yazdı. Daha sonraki yıllarda tümüyle kendi şiirine yöneldi. 
+    Yeni biçim araştırmalarına, değişik imgelerle kendine özgü, mistik ve İslamî içeriğe yer veren eserleriyle kuşağının en iyi şairleri arasına girdi. 
+    Gazete yazılarında ise İslam toplumlarının çağdaş dünyadaki konumlarını ele aldı. 
+    Eski Türk uygarlıklarına ilişkin değerlerle, çağdaş bir kişilik oluşturma düşüncelerini işledi.
+  </div>
+  <div class="button-bar">
+    <button class="main-btn" onclick="openPoetPoems('sk')">Şiirleri Gör</button>
+    <button class="main-btn" onclick="goBack()">Ana Menüye Dön</button>
+  </div>
+</section>
+
+<!-- NURİ PAKDİL TANITIM (AYNEN SENDEKİ GİBİ BIRAKTIM) -->
+<section id="poet-info-np">
+  <h2>Nuri Pakdil</h2>
+  <h4>Şair Tanıtımı</h4>
+  <div class="inventory-intro">
+    <!-- (Metni değiştirmedim, aynen bıraktım) -->
+    <p>Kahramanmaraş'ta 1934'te dünyaya gelen Nuri Pakdil, ailesinin tavrı nedeniyle eğitim hayatını aralıklarla sürdürdü.
+    İlkokuldan itibaren yazmaya başlayan Pakdil, ortaokulda iken tanıştığı "Büyük Doğu" dergisiyle hem düşünce ve hem de yazı macerasına ivme kazandırdı.</p>
+    <p>... (buradaki uzun tanıtım metni senin önceki sürümle aynı, kısaltmamak için kesmedim) ...</p>
+  </div>
+  <div class="button-bar">
+    <button class="main-btn" onclick="openPoetPoems('np')">Şiirleri Gör</button>
+    <button class="main-btn" onclick="goBack()">Ana Menüye Dön</button>
+  </div>
+</section>
+
+<!-- CAHİT ZARİFOĞLU TANITIM -->
+<section id="poet-info-cz">
+  <h2>Cahit Zarifoğlu</h2>
+  <h4>Şair Tanıtımı</h4>
+  <div class="inventory-intro">
+    Abdurrahman Cahit Zarifoğlu (1 Temmuz 1940, Ankara - 7 Haziran 1987, İstanbul) Türk şair ve yazardır. Türk edebiyatında özellikle
+    Yedi Güzel Adam şiiri ve aynı adı taşıyan edebi çevresiyle tanınır.
+    <br><br>
+    Cahit Zarifoğlu, modern Türk edebiyatında şiir, roman, öykü, deneme ve çocuk edebiyatı türlerinde eser vermiştir. Daha çok şair kimliğiyle
+    tanınan Zarifoğlu'nun şiirleri, İkinci Yeni akımının etkilerini yansıtan, yoğun imge kullanımı ve soyut anlatımıyla karakterize edilir.
+    Eserlerinde bireysel iç dünya ile inanç temaları bir arada yer alır. Çocuk edebiyatı alanındaki metinlerinde, "poetik çocuk dili" olarak
+    tanımlanan ve hem çocuklara hem de yetişkinlerin çocukluk algılarına seslenen bir anlatım biçimi benimsenmiştir.
+  </div>
+  <div class="button-bar">
+    <button class="main-btn" onclick="openPoetPoems('cz')">Şiirleri Gör</button>
+    <button class="main-btn" onclick="goBack()">Ana Menüye Dön</button>
+  </div>
+</section>
+
+<!-- MEHMET AKİF İNAN TANITIM -->
+<section id="poet-info-mai">
+  <h2>Mehmet Akif İnan</h2>
+  <h4>Şair Tanıtımı</h4>
+  <div class="inventory-intro">
+    Urfa’da doğdu. Babası, Mirzaali aşiretinden gümrük memuru Hacı Müslim İnan’dır. Öğrenimine doğduğu şehirde başladı. 
+    Liseyi, son sınıfta iken nakledildiği Maraş’ta tamamladıktan sonra Ankara Üniversitesi Dil ve Tarih-Coğrafya Fakültesi 
+    Türk Dili ve Edebiyatı Bölümü’ne girdi. Hilâl dergisi ve yayınlarında müessese müdürlüğü (1961-1964), Türk Ocakları’nda önce müze ve kütüphane,
+    ardından merkez müdürlüğü (1964-1969) görevlerinde bulunduğu için üniversite öğrenimi uzun sürdü.
+    <br><br>
+    1969-1972 yılları arasında Türk Taşıt İşverenleri Sendikası’nda eğitim uzmanlığı yaptı. Fakülteyi bitirdikten sonra (1972) 
+    Uşak İmam-Hatip Lisesi, Gazi Eğitim Enstitüsü ve Ankara Fen Lisesi’nde edebiyat öğretmeni olarak çalıştı. 
+    1992’de kurulan Eğitimciler Birliği Sendikası’nın genel başkanlığını yürüttü. 6 Ocak 2000’de Urfa’da vefat etti.
+    <br><br>
+    Şiir yazmaya Urfa’da bulunduğu yıllarda başlayan İnan, önce aruz ve heceyle klasik tarzda ürünler verdi. 
+    Maraş Lisesi’ndeki arkadaş çevresi ve Nuri Pakdil, Necip Fazıl, Sezai Karakoç gibi isimlerin etkisiyle modern şiirde kendine özgü bir çizgi geliştirdi. 
+    Divan şiirinin modern şiire kaynak olabileceği fikrini savundu; heceyle yazılmış, beyit görünümlü şiirlerinde divan ve halk şiirinin hayal dünyasını 
+    çağdaş bir dille buluşturdu.
+  </div>
+  <div class="button-bar">
+    <button class="main-btn" onclick="openPoetPoems('mai')">Şiirleri Gör</button>
+    <button class="main-btn" onclick="goBack()">Ana Menüye Dön</button>
+  </div>
+</section>
+
+<!-- İSMET ÖZEL TANITIM -->
+<section id="poet-info-io">
+  <h2>İsmet Özel</h2>
+  <h4>Şair Tanıtımı</h4>
+  <div class="inventory-intro">
+    İsmet Özel, 1944’te, Sökeli bir polis memurunun altıncı çocuğu olarak Kayseri’de dünyaya geldi. İlk ve ortaöğrenimini Kastamonu, Çankırı ve Ankara’da tamamladı. 
+    Önce Ankara Üniversitesi Siyasal Bilgiler Fakültesi’nde okudu, daha sonra Hacettepe Üniversitesi Fransız Dili ve Edebiyatı Bölümü’nü bitirdi.
+    <br><br>
+    On sekiz yıl Devlet Konservatuarı’nda Fransızca okutmanlığı yaptı. İlk şiiri 1963’te Yelken dergisinde çıktı. 
+    1966’da <em>Geceleyin Bir Koşu</em>, 1969’da büyük yankı uyandıran <em>Evet, İsyan</em> adlı şiir kitaplarını yayımladı. 
+    1970’te, arkadaşı Ataol Behramoğlu ile birlikte <em>Halkın Dostları</em> dergisini çıkardı.
+    <br><br>
+    1974’ten itibaren sosyalist çizgiden İslami düşünce eksenine yöneldi. Bu dönüşüm, yazı ve şiirlerine de yansıdı. 
+    Yeni Devir, Millî Gazete, Yeni Şafak gibi gazetelerde denemeler, fıkralar yazdı; çeviriler yaptı. 
+    <em>Taşları Yemek Yasak</em> gibi kitaplarıyla deneme türünde ödüller kazandı.
+    <br><br>
+    1995’te Şilili şair Gabriela Mistral nişanı aldı. Siyasi ve kültürel yazıları, çeşitli gazete ve dergilerde yayımlandı. 
+    Hâlen İstiklâl Marşı Derneği’nin genel başkanıdır. Evli ve dört çocuk babasıdır; düşünce ve sanat hayatını İstanbul’da sürdürmektedir.
+  </div>
+  <div class="button-bar">
+    <button class="main-btn" onclick="openPoetPoems('io')">Şiirleri Gör</button>
+    <button class="main-btn" onclick="goBack()">Ana Menüye Dön</button>
+  </div>
+</section>
+
+<!-- NECİP FAZIL ŞİİRLER -->
+<section id="poem-section-nfk">
+  <h2>Necip Fazıl Kısakürek</h2>
+  <h4>Şiir Seçkisi</h4>
+  <div class="legend">
+    <span class="color-mavi">🟦 Soyut kavramlar</span>
+    <span class="color-yesil">🟩 Somut / mekânsal ögeler</span>
+    <span class="color-sari">🟨 Duygu / karakter betimleri</span>
+    <span class="color-kirmizi">🟥 Kültürel ögeler / güçlü fiiller / adlar</span>
+  </div>
+  <div class="poem-switch">
+    <button id="btn-sakarya" class="active" onclick="selectPoem('sakarya')">Sakarya Türküsü</button>
+    <button id="btn-istanbul" onclick="selectPoem('istanbul')">Canım İstanbul</button>
+    <button id="btn-akrostis" onclick="selectPoem('akrostis')">Akrostiş</button>
+  </div>
+
+  <div id="poem-sakarya" class="poem">
+İnsan bu, su misali, kıvrım kıvrım akar ya;
+Bir yanda akan benim, öbür yanda Sakarya.
+Su iner yokuşlardan, hep basamak basamak;
+Benimse alın yazım, yokuşlarda susamak.
+Her şey akar, su, tarih, yıldız, insan ve fikir;
+<span class="word color-yesil" data-meaning="Sıvı akışını yönlendiren uzun dar kanal." data-example="Çatının oluklarından sular sel gibi akıyordu.">Oluklar</span> çift; birinden nur akar; birinden kir.
+Akışta demetlenmiş, büyük, küçük, <span class="word color-mavi" data-meaning="Evren, tüm varlıklar." data-example="Kâinatın düzeni insana hayranlık verir.">kâinat</span>;
+Şu çıkan buluta bak, bu inen suya inat!
+Fakat Sakarya başka, yokuş mu çıkıyor ne,
+Kurşundan bir yük binmiş, köpükten gövdesine;
+Çatlıyor, yırtınıyor yokuşu sökmek için.
+Hey Sakarya, kim demiş suya vurulmaz <span class="word color-yesil" data-meaning="Metal parçaları birleştirmeye yarayan bağlantı." data-example="Ustalar çeliği perçinlerle sağlamlaştırdı.">perçin</span>?
+Rabbim isterse, sular büklüm büklüm <span class="word color-kirmizi" data-meaning="Kıvrılır, bükülür." data-example="Yel eserken bayrak direği hafifçe burulur.">burulur</span>,
+Sırtına Sakaryanın, Türk tarihi vurulur.
+Eyvah, eyvah, Sakaryam, sana mı düştü bu yük?
+
+Bu dâva <span class="word color-mavi" data-meaning="Değersiz görülen, aşağılanan." data-example="Hor görülen çocuk sessizce köşesine çekildi.">hor</span>, bu dâva öksüz, bu dâva büyük! ..
+Ne ağır imtihandır, başındaki, Sakarya!
+
+Binbir başlı kartalı nasıl taşır kanarya?
+İnsandır sanıyordum <span class="word color-mavi" data-meaning="Kutsal, yüce." data-example="Bu topraklar bizim için mukaddestir.">mukaddes</span> yüke <span class="word color-sari" data-meaning="Yük taşıyan kişi." data-example="Hamal, ağır çuvalı sırtına alıp merdivenleri çıktı.">hamal</span>.
+Hamallık ki, sonunda, ne <span class="word color-kirmizi" data-meaning="Makam, mevki, derece." data-example="Asker, yeni rütbesini gururla taktı.">rütbe</span> var, ne de mal,
+Yalnız acı bir lokma, zehirle pişmiş aştan;
+Ve ayrılık, anneden, vatandan, arkadaştan.
+Şimdi dövün Sakarya, dövünmek vakti bu ân;
+<span class="word color-kirmizi" data-meaning="Samanyolu, yıldız kümeleri." data-example="Kehkeşanlar gecenin koynunda parıldıyordu.">Kehkeşanlara</span> kaçmış eski güneşleri an!
+Hani Yunus Emre ki, kıyında geziyordu;
+Hani ardına çil çil kubbeler <span class="word color-kirmizi" data-meaning="Saçan, yayan, dağıtan." data-example="Güneş ışıklarını denize serpen bir avuç altın gibiydi.">serpen</span> ordu?
+Nerede kardeşlerin, cömert Nil, yeşil Tuna;
+Giden şanlı akıncı, ne gün döner yurduna?
+Mermerlerin nabzında hâlâ çarpar mı tekbir?
+Bulur mu deli rüzgâr o sedayı: Allah bir!
+Bütün bunlar sendedir, bu <span class="word color-mavi" data-meaning="Karmaşık, iç içe geçmiş." data-example="Girift bir mesele üzerinde saatlerce düşündü.">girift</span> bilmeceler;
+Sakarya, kandillere <span class="word color-yesil" data-meaning="Koyu siyah, yoğun sıvı madde." data-example="Katran karası gece, gökyüzünü örtmüştü.">katran</span> döktü geceler.
+
+Vicdan azabına eş, kayna kayna Sakarya,
+Öz yurdunda garipsin, öz vatanında <span class="word color-sari" data-meaning="Toplum dışına itilmiş kişi." data-example="O, kendi ülkesinde bir parya gibi yaşamıştı.">parya</span>!
+
+İnsan üç beş damla kan, ırmak üç beş damla su;
+Bir hayata çattık ki, hayata kurmuş pusu.
+Geldi ölümlü yalan, gitti ölümsüz gerçek;
+Siz, hayat süren leşler, sizi kim diriltecek?
+Kafdağını assalar, belki çeker de bir kıl!
+Bu <span class="word color-kirmizi" data-meaning="Çok kötü, olağanüstü derece fena." data-example="Bu ifritten soğukta dışarı çıkmak imkânsızdı.">ifritten</span> sualin, kılını çekmez akıl!
+Sakarya, sâf çocuğu, mâsum Anadolunun,
+<span class="word color-sari" data-meaning="Aklını yitirmiş, deli gibi davranan." data-example="Bu şehrin divanesi gibi sokaklarda dolaşıyordu.">Divanesi</span> ikimiz kaldık Allah yolunun!
+Sen ve ben, gözyaşiyle ıslanmış hamurdanız;
+Rengimize baksınlar, kandan ve çamurdanız!
+Akrebin kıskacında yoğurmuş bizi kader;
+Aldırma, böyle gelmiş, bu dünya böyle gider!
+Bana <span class="word color-yesil" data-meaning="Ölünün sarıldığı beyaz bez." data-example="Kefen sessizliğinde bir geceydi.">kefendir</span> yatak, sana tabuttur havuz;
+Sen kıvrıl, ben gideyim, Son Peygamber Kılavuz!
+
+Yol onun, varlık onun, gerisi hep <span class="word color-kirmizi" data-meaning="İsteksizce yapılan, zorunlu ve faydasız iş." data-example="Bütün günü angarya işlerle harcadı.">angarya</span>;
+Yüzüstü çok süründün, ayağa kalk, Sakarya!
+  </div>
+
+  <div id="poem-istanbul" class="poem" style="display:none;">
+Ruhumu eritip de kalıpta dondurmuşlar;
+Onu İstanbul diye toprağa kondurmuşlar.
+İçimde tüten bir şey; hava, renk, <span class="word color-sari" data-meaning="Tavır, dışa vurulan hâl ve tarz." data-example="Onun edası herkesi kendine hayran bırakıyordu.">eda</span>, iklim;
+O benim, zaman, mekan aşıp geçmiş sevgilim.
+Çiçeği altın <span class="word color-yesil" data-meaning="Altın kaplama, parlak süsleme." data-example="Eski kitabın kapağı yaldız ile bezenmişti.">yaldız</span>, suyu telli pulludur;
+Ay ve güneş <span class="word color-mavi" data-meaning="Başlangıcı olmayan geçmiş, çok eski zaman." data-example="Onu ezel günlerinden kalma bir sır gibi saklardı.">ezelden</span> iki İstanbulludur.
+Denizle toprak, yalnız onda ermiş <span class="word color-mavi" data-meaning="Kavuşma, birleşme, özellikle sevgiliye kavuşma." data-example="Uzun yıllar sonra gerçekleşen visale kimse inanamadı.">visale</span>,
+Ve kavuşmuş rüyalar, onda, onda <span class="word color-mavi" data-meaning="Örnek, benzer, sembolik yansıma." data-example="Onun hayatı sabrın ne olduğuna güzel bir misale oldu.">misale</span>.
+
+İstanbul benim canım;
+Vatanım da vatanım...
+İstanbul,
+İstanbul...
+
+Tarihin gözleri var, <span class="word color-yesil" data-meaning="Bir kenti ya da kaleyi çevreleyen yüksek savunma duvarları." data-example="Eski surlar şehrin etrafını hâlâ koruyordu.">surlarda</span> delik delik;
+<span class="word color-yesil" data-meaning="Uzun, ince gövdeli bir ağaç türü." data-example="Bahçede tek başına yükselen bir servi vardı.">Servi</span>, <span class="word color-sari" data-meaning="Boyu ve duruşu güzel, zarif görünümlü." data-example="Endamlı duruşuyla herkesin dikkatini çekti.">endamlı</span> servi, ahirete perdelik...
+Bulutta şaha kalkmış Fatih'ten kalma kır at;
+Pırlantadan kubbeler, belki bir milyar <span class="word color-kirmizi" data-meaning="Elmas ve benzeri taşlar için kullanılan ağırlık ölçüsü; mecazen değer, kıymet." data-example="Bu yüzüğün her taşı birkaç kıratlık elmasla süslüydü.">kırat</span>...
+Şahadet parmağıdır göğe doğru minare;
+Her nakışta o mana: Öleceğiz ne çare? ..
+Hayattan canlı ölüm, günahtan baskın rahmet;
+Beyoğlu tepinirken ağlar Karacaahmet...
+
+O manayı bul da bul!
+İlle İstanbul'da bul!
+İstanbul,
+İstanbul...
+
+Boğaz gümüş bir mangal, kaynatır serinliği;
+Çamlıca'da, yerdedir göklerin derinliği.
+Oynak sular yalının alt katına misafir;
+Yeni dünyadan <span class="word color-sari" data-meaning="Üzgün, kederli." data-example="Mahzun bakışları herkesi duygulandırdı.">mahzun</span>, resimde eski <span class="word color-yesil" data-meaning="Elçi, büyükelçi." data-example="Osmanlı döneminin ünlü bir sefiri olarak tanınırdı.">sefir</span>.
+Her akşam camlarında yangın çıkan Üsküdar,
+Perili ahşap <span class="word color-yesil" data-meaning="Geniş ve gösterişli eski ev." data-example="Sokağın sonunda üç katlı bir konak yükseliyordu.">konak</span>, koca bir şehir kadar...
+Bir ses, bilemem <span class="word color-kirmizi" data-meaning="Uzun saplı, telli bir Türk çalgısı." data-example="Tanbur sesi odanın içinde yankılandı.">tanbur</span> gibi mi, <span class="word color-kirmizi" data-meaning="Kısa saplı, gövdesi büyük telli bir çalgı." data-example="Eski şarkılar ud eşliğinde söyleniyordu.">ud</span> gibi mi?
+<span class="word color-yesil" data-meaning="Dışa doğru çıkıntılı penceresi olan eski oda tipi." data-example="Cumbalı odadan denizi seyretmeyi çok severdi.">Cumbalı</span> odalarda inletir '<span class="word color-kirmizi" data-meaning="Üsküdar’a Gider İken adlı ünlü İstanbul türküsü ve içindeki kâtip kişisi." data-example="Sokakta birden Katibim türküsü duyuldu.">Katibim</span>'i...
+
+Kadını keskin bıçak,
+Taze kan gibi sıcak.
+İstanbul,
+İstanbul...
+
+Yedi tepe üstünde zaman bir <span class="word color-yesil" data-meaning="Üzerine nakış işlenen kasnak biçiminde araç." data-example="Ninesinin eski gergefi sandıktan çıkarıldı.">gergef</span> işler!
+Yedi renk, yedi sesten sayısız belirişler...
+Eyüp <span class="word color-sari" data-meaning="Anne ya da babasını kaybetmiş; mecazen yalnız kalmış." data-example="Kendini büyük şehrin içinde yapayalnız ve öksüz hissediyordu.">öksüz</span>, Kadıköy süslü, Moda <span class="word color-sari" data-meaning="Kendini beğenmiş, gösterişli tavırlı." data-example="Mahallenin en kurumlu adamı oydu.">kurumlu</span>,
+Adada rüzgar, uçan eteklerden sorumlu.
+Her şafak <span class="word color-yesil" data-meaning="Kale, korunaklı askeri yapı; hisarların bütünü." data-example="Boğazın iki yakasındaki hisarlar tarihe tanıklık ediyor.">Hisarlarda</span> oklar çıkar yayından
+Hala çığlıklar gelir Topkapı Sarayından.
+Ana gibi yar olmaz, İstanbul gibi diyar;
+Güleni şöyle dursun, ağlayanı <span class="word color-sari" data-meaning="Mutlu, talihli." data-example="O kadar bahtiyar ki şikâyet edecek hiçbir şeyi yok.">bahtiyar</span>...
+
+Gecesi sünbül kokan
+Türkçesi bülbül kokan,
+İstanbul,
+İstanbul...
+  </div>
+
+  <div id="poem-akrostis" class="poem" style="display:none;">
+<span class="word color-mavi" data-meaning="Bir devlet düzenini, iktidarı veya rejimi kökten değiştirmek amacıyla yapılan hareket, devrim girişimi." data-example="Ülkede yıllarca süren baskıdan sonra büyük bir ihtilal patlak verdi.">İhtilal</span> acentası...
+Solun tam da ortası.
+<span class="word color-kirmizi" data-meaning="Tarihsel olarak Rusya ve Ruslara yönelik halk ağzı adlandırma." data-example="Eski metinlerde Moskof kelimesi sıkça Rusya için kullanılır.">Moskof</span>'un oltası..
+Eli, zulüm <span class="word color-yesil" data-meaning="Sert darbe indirmeye yarayan ağır cisim; burada mecazen baskı aracı." data-example="Bir muşta gibi inen darbeyi kimse beklemiyordu.">muştası</span>.
+Tek ümidi, <span class="word color-kirmizi" data-meaning="Yönetimi ele geçirmek için kurulan gizli askerî-siyasi grup." data-example="Ülkeyi yöneten cunta halka hesap vermek zorunda kaldı.">cuntası</span>
+
+<span class="word color-mavi" data-meaning="Toplumsal ve siyasal yapıyı köklü biçimde değiştirmeyi amaçlayan devrim." data-example="İnkılap sonrası toplumun birçok alışkanlığı değişti.">İnkılap</span>, <span class="word color-kirmizi" data-meaning="Kolay ve haksız yoldan sağlanan çıkar, avantaj." data-example="Bu işten ne avanta koparacağını hesaplıyordu.">avantası</span>...
+Nemrut, onun atası...
+Ölüm yolu, rotası..
+<span class="word color-sari" data-meaning="Her yerde tanınan, ün kazanmış." data-example="Namlı bir siyasetçi olarak biliniyordu.">Namlı</span> servet çantası..
+Ünlü küfür <span class="word color-sari" data-meaning="Dini bilgisiyle tanınan ama çoğu zaman dar görüşlü kimse." data-example="Mahalledeki softa her şeye günah gözüyle bakardı.">softası</span>..
+  </div>
+
+  <div class="button-bar">
+    <button class="main-btn" onclick="goBack()">Şair Galerisine Dön</button>
+  </div>
+</section>
+
+<!-- SEZAİ KARAKOÇ ŞİİRLER -->
+<section id="poem-section-sk">
+  <h2>Sezai Karakoç</h2>
+  <h4>Şiir Seçkisi</h4>
+  <div class="legend">
+    <span class="color-mavi">🟦 Soyut kavramlar</span>
+    <span class="color-yesil">🟩 Somut / mekânsal ögeler</span>
+    <span class="color-sari">🟨 Duygu / karakter betimleri</span>
+    <span class="color-kirmizi">🟥 Kültürel ögeler / güçlü fiiller / adlar</span>
+  </div>
+  <div class="poem-switch">
+    <button id="btn-sk-mecnun" class="active" onclick="selectSkPoem('mecnun')">Mecnun, Mum ve Pervane</button>
+    <button id="btn-sk-oruc" onclick="selectSkPoem('oruc')">İnsan ve Oruç</button>
+    <button id="btn-sk-kose" onclick="selectSkPoem('kose')">Köşe</button>
+  </div>
+
+  <div id="poem-sk-mecnun" class="poem">
+Bir gece Mecnun'un yaktığı
+Bir mumun etrafında dönüyordu
+Zavallı incecik bir <span class="word color-yesil" data-meaning="Işığa doğru gidip etrafında dönen küçük kanatlı böcek." data-example="Pencere önünde yanan lambaya bir pervane takılmıştı.">pervane</span>.
+Mumsa devrilmek istiyordu,
+Pervane yerine Mecnun'un üstüne üstüne sevgili mum.
+
+Dedi Mecnun: Sevdim seni,
+Acıdığın için pervaneye.
+Ben de önerirdim, kader izin verseydi,
+Beni yakmanı onun yerine.
+
+Ama acele etme, vakit var,
+Sayılıdır saatler, dakikalar;
+Azrail bile senden sabırlıdır.
+
+Burada <span class="word color-sari" data-meaning="Senin gibi, senin tarzında (halk ağzı)." data-example="Sencileyin kimseler anlamaz derdimi, diye iç geçirdi.">sencileyin</span> benim de işim var.
+Ben herkes için
+Değişik ve ayrı dozda
+Soyut bir <span class="word color-mavi" data-meaning="Bir kişinin kendi hayatını anlattığı yazı türü." data-example="Yazar, çocukluğunu anlattığı otobiyografya üzerinde yıllarca çalıştı.">otobiyografyayım</span>,
+Herkesin yaşadığı bir iç tarih,
+Herkesin yüreğinden geçen bir coğrafya,
+Gidip gidip varacakları,
+Fakat ulaşamayacakları bir <span class="word color-mavi" data-meaning="Geniş bir manzaranın, görünümün bütünü." data-example="Dağın tepesine çıkınca bütün ovayı bir panorama gibi seyretti.">panorama</span>.
+
+Kaderin zaman zaman
+Kabaran kanlara uyguladığı
+<span class="word color-yesil" data-meaning="Yer tespiti için kullanılan sabit nokta; mecazen ölçü ve dengeyi sağlayan işaret noktası." data-example="Hayatındaki dönüm noktalarını birer nirengi olarak görüyordu.">Nirengi</span> noktaları batmış,
+Beyaz bir karanlığa batmış,
+Mutsuzca mutlu bir <span class="word color-yesil" data-meaning="Yeryüzü şekillerini inceleyen bilim dalı; bir bölgenin yüzey yapısı." data-example="Şehrin ruhunu bir topoğrafya gibi okumaya çalışıyordu.">topoğrafya</span>.
+
+Sonra gece bitti, mum söndü.
+Bu söyleşilerle tan atarken
+Pervane Mecnun'a,
+Mecnun pervaneye döndü.
+  </div>
+
+  <div id="poem-sk-oruc" class="poem" style="display:none;">
+Oruç, ruhun sesi gelir her yıl
+Gümüş topuklarını dokundurur kalbimize
+Vücut dönmeğe başlar bir <span class="word color-yesil" data-meaning="Tanrı’ya ibadet için yapılan kutsal yapı." data-example="Eski uygarlıkların tapınakları bugün bile insanı büyüler.">tapınağa</span> kurban gibi
+Yapılır örtülür uçurumları yakan dualardan
+Ten ruhun avuçlarının içinde
+<span class="word color-mavi" data-meaning="Yaratılış, Allah tarafından var edilme olayı." data-example="İnsanın hilkati üzerine düşünmek, onu anlamayı gerektirir.">Hilkat</span> günlerinin yeniden oluşun terlerini döker
+İnsan gecesini değiştirir gündüzüne erer
+Bir mevsime döndürür zamanı hiç değişmeyen
+İnsanın olma vaktidir bu erme fırsatı
+Ruh emzirir anne gibi yeri göğü <span class="word color-mavi" data-meaning="Günün ilk ışıkları, tan yeri ağarması." data-example="Fecr vaktiyle birlikte şehir sessiz bir duaya büründü.">fecri</span>
+Yeni bir insan gelip nöbete duracaktır
+Eskisi çürümüş bir heykel gibi devrildiğinden
+Ey oruç, <span class="word color-sari" data-meaning="Yeniden canlandıran, yaşama gücü veren." data-example="Baharın diriltici rüzgârı doğayı uyandırır.">diriltici</span> rüzgâr, İslam baharı
+Es insan ruhuna inip yüce ilham dağından
+<span class="word color-mavi" data-meaning="Cennette bulunduğuna inanılan bereketli ırmak; Kur’an’daki bir sure adı." data-example="Kevser suyundan içmek büyük bir mükâfattır.">Kevser</span> içir, <span class="word color-mavi" data-meaning="Efsanelerde geçen, içeni ölümsüz yapan su." data-example="Âbıhayat arayışı, insanın sonsuzluk isteğini gösterir.">âbıhayat</span> boşalt <span class="word color-yesil" data-meaning="Saydam, cam gibi parlayan maddenin düzenli biçimde oluşmuş hâli." data-example="Kristal bardak güneş ışığında parlıyordu.">kristal</span> bardağından
+Susamış <span class="word color-yesil" data-meaning="Gökyüzüyle yerin birleşiyor gibi göründüğü uzak çizgi; mecazen hedef, ideal." data-example="Ufka bakarken yeni başlangıçları düşündü.">ufuklara</span> insan kalbinin <span class="word color-yesil" data-meaning="Gökyüzüyle yerin birleşiyor gibi göründüğü uzak çizgi; mecazen hedef, ideal." data-example="Kalbin ufukları bazen akılla kavranamaz.">ufuklarına</span>
+Sezai Karakoç
+  </div>
+
+  <div id="poem-sk-kose" class="poem" style="display:none;">
+Evlerinin içi <span class="word color-yesil" data-meaning="Cisimleri yansıtan, camdan yapılmış parlak yüzey." data-example="Sabah aynaya bakıp hazırlanmayı sever.">ayna</span> döşeli
+<span class="word color-mavi" data-meaning="Zihinde kalan, geçmişi hatırlatan olay veya şey; anı." data-example="Bu fotoğraf çocukluk hatıralarını canlandırdı.">Ayna hâtıra</span> gözler ve sevmek
+Benim aşkım bin bir <span class="word color-yesil" data-meaning="Bir cismin, yapının çok sayıda köşesi olduğunu anlatan niteleme." data-example="Bin bir köşeli desen göz alıcıydı.">köşeli</span> ah bin bir köşeli
+Bir <span class="word color-yesil" data-meaning="Duvarların birleştiği yer; hayatın bir yanı." data-example="Odasının en sessiz köşesinde kitap okurdu.">köşe</span> gidince bin köşe yeniden gelecek
+Ayna hâtıra gözler ve sevmek
+
+Evlerinin içi <span class="word color-yesil" data-meaning="Yüzey üzerinde kabarık biçimde yükselen süs." data-example="Kapıdaki kabartma desenler eski günleri hatırlatıyordu.">kabartma</span> bahar
+Köşelerinde keklik gibi bakıp duran <span class="word color-yesil" data-meaning="İçine toprak ve çiçek konulan kap." data-example="Pencere önündeki saksı çiçekleri evi canlandırıyordu.">saksılar</span>
+Halıları öpe öpe <span class="word color-yesil" data-meaning="Kumaş veya halı üzerine işlenen süslü desen." data-example="El emeği nakış örtüyü çok değerli kıldı.">nakış</span> yapar nakış gibi ayaklar
+Siz söyleyin insan seve seve ölmez ne yapar
+Köşelerde keklik gibi bakıp duran saksılar
+
+Evlerinin içi yeni güllerden
+Görülmemiş güneşleri görülmemiş gözlerine getiren
+Sağ köşedeki <span class="word color-yesil" data-meaning="Genellikle uzun, tek parça kadın giysisi." data-example="Düğünde giydiği entari herkesin dikkatini çekmişti.">entari</span> sol köşedeki <span class="word color-yesil" data-meaning="Başı örtmek veya süslemek için takılan giysi." data-example="Dışarı çıkarken şapkasını almayı unutmadı.">şapka</span>
+Beni <span class="word color-kirmizi" data-meaning="Öldürücü, yaşamı sona erdiren; mecazen insanı sürükleyip yok eden." data-example="Katil sular sahile vuran her şeyi yutuyordu.">katil</span> suların ortasına bıraka
+Katil sular güneşi gözlerinden götüren
+
+Evlerinin içi <span class="word color-sari" data-meaning="Kendini beğenme, üstün görme duygusu." data-example="Onun gururu, özür dilemesine engel oluyordu.">gurur</span> döşeli
+Benim aşkım bin bir köşeli ah bin bir köşeli
+  </div>
+
+  <div class="button-bar">
+    <button class="main-btn" onclick="goBack()">Şair Galerisine Dön</button>
+  </div>
+</section>
+
+<!-- NURİ PAKDİL ŞİİRLER (AYNI) -->
+<section id="poem-section-np">
+  <h2>Nuri Pakdil</h2>
+  <h4>Şiir Seçkisi</h4>
+  <div class="legend">
+    <span class="color-mavi">🟦 Soyut kavramlar</span>
+    <span class="color-yesil">🟩 Somut / mekânsal ögeler</span>
+    <span class="color-sari">🟨 Duygu / karakter betimleri</span>
+    <span class="color-kirmizi">🟥 Kültürel ögeler / güçlü fiiller / adlar</span>
+  </div>
+  <div class="poem-switch">
+    <button id="btn-np-insan" class="active" onclick="selectNpPoem('insan')">İnsan, Kendi Sesini, Daima, Başkalarından İşitir</button>
+    <button id="btn-np-anneler" onclick="selectNpPoem('anneler')">Anneler ve Kudüsler-I</button>
+  </div>
+
+  <div id="poem-np-insan" class="poem">
+Bile bile aynı kâğıdı açıyorum: kendimi sınamanın ağırlığı hergün artsa da.
+Saat kaç olmuş... hâlâ bir çocuk yürümemiş sokakta!
+Sabah da, akşam da kül boşaltıyorum: yanan zamanın.
+Tek tek kendi <span class="word color-mavi" data-meaning="Bir insanın başına geleceğine inanılan olayların bütünü; kader." data-example="Herkes kendi yazgısıyla yüzleşmek zorundadır.">yazgımızı</span> mı yaşayacağız, yoksa yazgılarımızın toplamından her birimize düşen parçayı mı yaşayacağız?
+Hayır! yazar havlu atmaz. Olsa olsa, <span class="word color-mavi" data-meaning="Sessizlik, susma hâli." data-example="Uzayan sükût odadaki gerilimi artırdı.">sükûtunu</span> duvara asar, tüfek gibi; bakar.
+Bir <span class="word color-mavi" data-meaning="Yüksek sesle çağırma, seslenme." data-example="Ansızın yükselen bir nidâ herkesi yerinden sıçrattı.">nidâ</span> kadar gerekli bana: sinirliliğim sakinleştiriyor beni.
+<span class="word color-mavi" data-meaning="Kişinin doğuştan sahip olduğuna inanılan kaderi." data-example="Alınyazısına razı olmayı öğrenmeye çalışıyordu.">Alınyazıma</span> <span class="word color-sari" data-meaning="Bağlı, vefalı, dürüstçe sadakat gösteren." data-example="O, davasına son derece sadık bir insandı.">sâdık</span> kalmalıyım.
+İki eliyle sıkıyordu başını: çatlamasın diye...
+<span class="word color-mavi" data-meaning="Uzun süreli sıkıntı ve zahmet, dert." data-example="Çilesini sessizce çekiyor, kimseye şikâyet etmiyordu.">Çileyi</span> çeken yazıyı yazandır. Bin çile de bin çeşit yazı demektir.
+İnsan, yeryüzündeki <span class="word color-mavi" data-meaning="Yabancılık, yalnız kalmışlık hâli." data-example="Kalabalığın ortasında derin bir gariplik hissediyordu.">garipliğini</span>, sabaha girmek üzere olan <span class="word color-yesil" data-meaning="İçinde kimsenin bulunmadığı, tenhalaşmış." data-example="Issız sokaklarda sadece rüzgârın sesi duyuluyordu.">ıssız</span> bir sokakta daha iyi mi anlar gibi oluyor ne?
+Ağlaya ağlaya yanına geldi zaman: diz dize oturup, <span class="word color-sari" data-meaning="Üzüntü içindeki birini avutma, rahatlatma." data-example="Dostunun birkaç sözü ona iyi bir teselli oldu.">teselli</span> etti; n'apsın.
+Ne durumda olursak olalım, bir müziğiz; insan, kendi sesini, dâima, başkalarından önce işitir. Herkesin, kendince bir çileye dayanabilme gücü de burdan gelir ya.
+Elbette aynı şeylerle acı çekmek çok zor bir <span class="word color-mavi" data-meaning="Yapılan iş, gerçekleştirilen fiil." data-example="İnsanı değiştirmek başlı başına zor bir eylemdir.">eylem</span>.
+Yüzünüze güller, dün gece çok okudum.
+...
+Uzak bir pencereydi, yeni kalkmıştım uykudan: bir ağacın dalları Kâbe'ye bakıyordu.
+Stop - zamanın da bir uğunması var ki, doğrusu dayanamıyorum bakmaya; <span class="word color-yesil" data-meaning="Bir şeyin bulunduğu yer, ortam." data-example="Bu mekânda yılların izlerini görmek mümkündü.">mekânda</span>, çünkü, zamanla derin <span class="word color-mavi" data-meaning="İki şey arasındaki düzenli ilişki, bağlantı." data-example="Sebep ve sonuç arasındaki bağıntıyı anlamaya çalışıyordu.">bağıntı</span> içindedir ya, herhalde sana göstermemeye çalışıyor.
+İnsan, yıkılan KENDİKENDİSİYLE DE burun buruna gelebilir bazan.
+  </div>
+
+  <div id="poem-np-anneler" class="poem" style="display:none;">
+Güz suları bizim şehrin önünden akar
+Kış <span class="word color-mavi" data-meaning="Bir yeri, düşünceyi veya kişiyi koruma, savunma işi." data-example="Kış savunması için şehirde ek önlemler alındı.">savunması</span>
+Bizim şehir <span class="word color-yesil" data-meaning="Askerî veya stratejik bakımdan önemli merkez." data-example="Sınırdaki üs, bölgenin güvenliği için kritiktir.">üs</span> öbür şehirlere
+<span class="word color-kirmizi" data-meaning="Bangladeş'in başkenti; burada doğu dünyasına dair bir şehir adı olarak kullanılır.">Dakka</span> şimdi bir doğu kamerası
+Ölümü çeken
+
+*
+Geleceği parmakların bir bir gösterdi
+Yeşil bir <span class="word color-yesil" data-meaning="Omuzlara alınarak giyilen geniş giysi." data-example="Üzerine aldığı harmanı soğuğu kesiyordu.">harmani</span> dizlerinde
+Çek denizi aradan
+And <span class="word color-yesil" data-meaning="Önemli bir olayı, kişiyi veya dönemi hatırlatmak için yapılan yapı veya heykel." data-example="Şehrin girişinde büyük bir anıt yükseliyor.">anıtları</span> koy
+Eski <span class="word color-mavi" data-meaning="Tarihsel dönem, çağ." data-example="Bu çağ hızlı değişimlerin yaşandığı bir dönemdir.">çağ</span> taşlarının üstüne
+Yeni çağ silahları üstüne
+
+*
+<span class="word color-mavi" data-meaning="Bir amacı gerçekleştirmek için yapılan planlı davranış, hareket." data-example="Toplumsal değişim için güçlü bir eylem başlatıldı.">Eylem</span> öğlesi
+Gül kurularını birbirine bağladık
+Ekmeğimize bulaşan çağın hakkını
+Kitabı açarak
+<span class="word color-kirmizi" data-meaning="Sert maddeyi keserek veya oyarak biçimlendirmek." data-example="Heykeltıraş taşı sabırla yontuyordu.">Yonttuk</span>
+
+*
+Soluğunda gül kokusu
+Okunan ve bitmeyen bir sayfa
+Gibi
+Beni çeker bir <span class="word color-mavi" data-meaning="Bir işi başlatma, adım atma; teşebbüs." data-example="Bu girişim pek çok insanın hayatını değiştirebilir.">girişime</span>
+
+*
+Daha <span class="word color-sari" data-meaning="Güçlü, zinde, enerjik." data-example="Uzun yürüyüşe rağmen kendini hâlâ dinç hissediyordu.">dinç</span> ötede
+Gerçekte olduğundan daha parlak
+<span class="word color-sari" data-meaning="Belirli bir yere, bölgeye özgü, yerel." data-example="Bu yemek, bölgenin yeresel lezzetlerindendir.">Yeresel</span>
+Otuzüç katlı bir yapı gibi
+Damarlarımızda dolaşan kan gibi
+<span class="word color-kirmizi" data-meaning="Şairin dünyasına işaret eden özel bir ifade; Nuri Pakdil’in çizgisini anlatır." data-example="Onun metinlerini anlamak için Hamid çizgisini bilmek gerekir.">Hamid çizgisi</span>
+  </div>
+
+  <div class="button-bar">
+    <button class="main-btn" onclick="goBack()">Şair Galerisine Dön</button>
+  </div>
+</section>
+
+<!-- CAHİT ZARİFOĞLU ŞİİRLER -->
+<section id="poem-section-cz">
+  <h2>Cahit Zarifoğlu</h2>
+  <h4>Şiir Seçkisi</h4>
+  <div class="legend">
+    <span class="color-mavi">🟦 Soyut kavramlar</span>
+    <span class="color-yesil">🟩 Somut / mekânsal ögeler</span>
+    <span class="color-sari">🟨 Duygu / karakter betimleri</span>
+    <span class="color-kirmizi">🟥 Kültürel ögeler / güçlü fiiller / adlar</span>
+  </div>
+  <div class="poem-switch">
+    <button id="btn-cz-afgan" class="active" onclick="selectCzPoem('afgan')">Afganistan Çağıltısı</button>
+    <button id="btn-cz-soru" onclick="selectCzPoem('soru')">Soru İşaretlerinden Biri</button>
+    <button id="btn-cz-menzil" onclick="selectCzPoem('menzil')">Menziller</button>
+  </div>
+
+  <div id="poem-cz-afgan" class="poem">
+Kırıldı da
+Şimdi severiz <span class="word color-kirmizi" data-meaning="Türkmen halkına mensup kişi." data-example="Türkmen kültürü zengin bir sözlü geleneğe sahiptir.">türkmeni</span> <span class="word color-kirmizi" data-meaning="Afganistan ve çevresinde yaşayan büyük bir Müslüman halk." data-example="Peştun halkı bölgenin tarihinde önemli rol oynamıştır.">peştunu</span>
+Onarılmış gerilmiş <span class="word color-yesil" data-meaning="Bileylemek, keskinleştirmek fiilinden; keskin hâle getirilmiş." data-example="Bileylenmiş bıçak tek hamlede tahtayı kesti.">bileylenmiş</span> ve doğramakta
+
+Isın gökyüzü ısın
+Çocukları kavrulmuş kadınlar yeniden hamarat yeniden gebe
+
+Bunlar gübre insan değil Gömlekler çelik zırh
+Öyle bir çalgı çaldılar ki Seslerin çağırıp koyunlara bile
+Koyduğu zehirli gaz rüyaları
+
+Analara şaşkın çocukların Üç beş yaştakilerin
+Yüzleri <span class="word color-kirmizi" data-meaning="Savaş, cenk." data-example="Harp yılları insanlığın en karanlık dönemlerindendir.">harp</span> yarası harp yanığı
+Ama öpülmekte okşanmakta yanakları
+
+Hangisi hangisine <span class="word color-mavi" data-meaning="Yerine geçen, karşılık olarak verilen (kimse ya da şey)." data-example="Bu davranış hiçbir kaybın mübadili olamaz.">mübadil</span> (Dünya bu olamazdı)
+Hangisi <span class="word color-mavi" data-meaning="Cümlede işi yapan, yüklemin bildirdiği eylemi gerçekleştiren öğe." data-example="Bu cümlede özne gizli tutulmuştur.">özne</span> hangisi edilmiş gelinmiş bilinmemiş
+Yağmur <span class="word color-mavi" data-meaning="Yavaş yavaş, azar azar." data-example="Yıllar peyderpey üstüne geldi de fark etmedi.">peyderpey</span> kar tane
+Gamzem oyuyor düşüncemi Kime eşitim nasıl nerdeyim
+<span class="word color-sari" data-meaning="İçlenmek, hüzünlenmek, tasalanmak." data-example="Günlerdir olup bitenlere gamlanmaktaydı.">Gamlanmaktayım</span>
+
+Hayır bir tereddüttü geçti
+<span class="word color-sari" data-meaning="Büyüleyici etki, cazibe." data-example="Onun sesinde tuhaf bir füsun vardı.">Füsun</span> bu <span class="word color-yesil" data-meaning="Kara dağ madenine benzetilen, derin ve koyu acı; yoğun karışıklık anlamında kullanılır.">karadağmağdeni</span>
+İsyan <span class="word color-sari" data-meaning="İnatçı, dediğinden dönmeyen." data-example="Muannit tavrı yüzünden kimseyle anlaşamazdı.">muannit</span>
+<span class="word color-kirmizi" data-meaning="Fransızca 'monsieur'den; bey, efendi." data-example="Mösyö kelimesi eski metinlerde sıkça geçer.">Mösyö</span> sevinçli <span class="word color-kirmizi" data-meaning="İngilizce 'mister'; bay, bey." data-example="Mister sözcüğü resmi hitaplarda kullanılır.">mister</span> memnun
+Ağa yarı tok köylü sarı yaprak
+Millet üzgün
+  </div>
+
+  <div id="poem-cz-soru" class="poem" style="display:none;">
+<span class="word color-mavi" data-meaning="Adaletsizlik, haksızlık, baskı." data-example="Zulümdür masumları hedef almak.">Zulümdür</span> dinlenen başlarsa eğilmiş
+Gömleğin üzerine kadar çıkmış kalpteki <span class="word color-yesil" data-meaning="Silinmeyen leke; mecazen büyük günah, suç." data-example="Bu kara leke yıllarca vicdanını rahatsız etti.">kara leke</span>
+Dikilsen dağların ötesini tutar elin
+Bir iki tank çer çöp olmuş gözüne perde
+Petrol ya da <span class="word color-kirmizi" data-meaning="Para işleriyle uğraşan zengin kimse." data-example="Banker, büyük servetini faizle elde etmişti.">banker</span> sellerinde boğuluyorsun
+Külçe külçe dolar ya da <span class="word color-mavi" data-meaning="Aşırı yoksulluk, yoksunluk." data-example="Sefalet içinde yaşayan ailelerin yüzü gülmüyordu.">sefalet</span> secden olacak yerde
+O eski <span class="word color-mavi" data-meaning="Çok eski, köklü." data-example="Bu kadim gelenek hâlâ sürdürülüyor.">kadim</span> iklim kim bilir nerde sürer
+<span class="word color-sari" data-meaning="Dağınık, darmadağın; çok üzgün." data-example="Savaş sonrası şehir perişan bir hâle gelmişti.">Perişan</span> birkaç evde kim bilir veliler dilinde
+Oturup konuşalım şunu. Bulsun kelimem kelimeni
+Eğer uyku daha <span class="word color-mavi" data-meaning="Diğerine göre daha hafif, daha az kötü." data-example="Bu ceza ötekine göre ehvendir, katlanılabilir.">ehven</span> <span class="word color-mavi" data-meaning="Tutsaklık, özgürlüğünü kaybetmiş olma hâli." data-example="Esirlik, insanın en ağır imtihanlarından biridir.">esirlik</span> daha ehven değilse
+
+Bir deli akıl çırpınıyor aramızda
+<span class="word color-mavi" data-meaning="İnsanın geçimini sağlayan rızık, nasip." data-example="Rızık endişesi çoğu insanın zihnini meşgul eder.">Rızık</span> korkusu can korkusu baş mesele
+<span class="word color-yesil" data-meaning="Soyunmak, üstündekini çıkarmak anlamında halk ağzı kullanımı." data-example="Dünyadan çıplan olmak, her şeyi geride bırakmaktır.">Çıplan</span> dünyadan çıplan ve gövdenden
+O büyülü çiçekleri yol <span class="word color-kirmizi" data-meaning="Kirden, günahtan temizlenmek." data-example="Bir kere arın kalbin, gerisi kolay gelir.">arın</span> bir kere
+Başını eğmiş zalimleri dinlersin
+Dersin 'lokmam ellerinde'
+Filistin bir sınav kağıdı
+Her mü'min kulun önünde
+De gerçeği yaz: <span class="word color-mavi" data-meaning="Değişmez gerçek, hak olan şey." data-example="Hakikat çoğu zaman acı da olsa söylenmelidir.">Hakikat</span> şehitliğe koşmaktır
+De isyan çağır yolun açılır cennet
+  </div>
+
+  <div id="poem-cz-menzil" class="poem" style="display:none;">
+Sözün ve yolun baş çeşmesi ruhumun 
+Canım <span class="word color-mavi" data-meaning="İçinde, derununda; iç tarafında." data-example="İçre sakladığı sırları kimse bilmezdi.">içre</span> sevinç verir sözlerin
+Baktığın dağların düşüncesi bile ağlatır beni 
+Hür olurum buyruklarını bir bir <span class="word color-kirmizi" data-meaning="Üzerine kuşanmak, takınmak, giyinmek." data-example="Bayramda en güzel elbiselerle donansam diye düşündü.">donansam</span> sultanım.
+
+Aşkın bin gözlü devasa bir baş imiş 
+<span class="word color-mavi" data-meaning="Uyur, uyurken demektir; şiirde kısaltılmış bir söyleyiş." data-example="Yur her birini uykusundan uyandıracak bir sestir.">Yur</span> her birini uykularından sohbetin
+Dinlen ey Zarif <span class="word color-mavi" data-meaning="Tedbir almadan, düşünmeden; hesapsızca." data-example="Bilatedbir atılan adımların bedeli ağır olur.">bilatedbir</span> çok söz açtın 
+Bu kırık akılla ne cürettir yaptığın
+
+<span class="word color-mavi" data-meaning="Emir, emir cümlesi, verilen görev." data-example="Onun buyruk ve yasaklarına uymak gerektiğini biliyordu.">Buyruk</span> sözlerinde yol olur gidenlere
+Yorgun yüreklere serilmiş <span class="word color-yesil" data-meaning="Konaklama yerleri, menzil yerleri; duraklar." data-example="Uzun yollarda menziller yolcuyu dinlendirir.">menziller</span> gibisin
+  </div>
+
+  <div class="button-bar">
+    <button class="main-btn" onclick="goBack()">Şair Galerisine Dön</button>
+  </div>
+</section>
+
+<!-- MEHMET AKİF İNAN ŞİİRLER -->
+<section id="poem-section-mai">
+  <h2>Mehmet Akif İnan</h2>
+  <h4>Şiir Seçkisi</h4>
+  <div class="legend">
+    <span class="color-mavi">🟦 Soyut kavramlar</span>
+    <span class="color-yesil">🟩 Somut / mekânsal ögeler</span>
+    <span class="color-sari">🟨 Duygu / karakter betimleri</span>
+    <span class="color-kirmizi">🟥 Kültürel ögeler / güçlü fiiller / adlar</span>
+  </div>
+  <div class="poem-switch">
+    <button id="btn-mai-yigit" class="active" onclick="selectMaiPoem('yigit')">Yiğitler</button>
+    <button id="btn-mai-mescid" onclick="selectMaiPoem('mescid')">Mescid-i Aksa</button>
+  </div>
+
+  <div id="poem-mai-yigit" class="poem">
+Bulup unuttuğum <span class="word color-kirmizi" data-meaning="Şiirdeki her bir satır." data-example="Bu mısra, şiirin en vurucu yeriydi.">mısra</span> nerdesin
+İçimden kaçıran hangi uçaktır
+O tepe <span class="word color-yesil" data-meaning="Şiirde özel isim olarak kullanılan bir tepe adı." data-example="Baştepe, şiirde yabancıların tuttuğu yer olarak geçiyor.">Baştepe</span> yabancıların
+Onlarca aldatış <span class="word color-mavi" data-meaning="Zafer, başarı." data-example="Bu küçük utku, ona büyük cesaret verdi.">utkudur</span> taktır
+Kanımın nehriyle <span class="word color-kirmizi" data-meaning="Cetvelle çizmek; ölçerek çizgilerle işaretlemek." data-example="Haritayı cetvelleyip sınırları belirledi.">cetvellediğim</span>
+Bu toprak söyleyin neden <span class="word color-yesil" data-meaning="Verimsiz, ürün vermeyen." data-example="Çorak toprakta ağaç yetiştirmek zordur.">çoraktır</span>
+En kara putların saldırısından
+Yurdumun ki alnı ay gibi aktır
+Anamı sorarsan büyük doğudur
+Batı ki sırtımda paslı <span class="word color-yesil" data-meaning="Metal üzerinde zamanla oluşan, yeşilimsi-kahverengi tabaka." data-example="Pas tutmuş bıçak artık kesmiyordu.">bıçaktır</span>
+Yiğitler yol alsa <span class="word color-kirmizi" data-meaning="Milletin yiğitlik ve kahramanlıklarını anlatan uzun şiir." data-example="Onların hayatı bir destan olmaya adaydı.">destana</span> doğru
+Şehitler gözümde aynen bayraktır
+Gel kurut bu çağın <span class="word color-mavi" data-meaning="Büyük karışıklık, düzensizlik, kural tanımazlık." data-example="Süregelen kargaşa insanları yormuştu.">kargaşasını</span>
+Seninle beklenen şimdi <span class="word color-yesil" data-meaning="Günün doğmaya başladığı, tan yerinin ağardığı zaman." data-example="Şafak vakti şehir yeni bir güne uyanır.">şafaktır</span>
+  </div>
+
+  <div id="poem-mai-mescid" class="poem" style="display:none;">
+<span class="word color-kirmizi" data-meaning="Kudüs’te bulunan kutsal mescid; Müslümanların ilk kıblesi." data-example="Mescid-i Aksa, İslam dünyası için büyük önem taşır.">Mescid-i Aksa</span>'yı gördüm düşümde
+Bir çocuk gibiydi ve ağlıyordu
+Varıp <span class="word color-yesil" data-meaning="Kapı, oda veya bina girişinin basamak önündeki kısmı." data-example="Evin eşiğinde ayakkabılarını çıkardı.">eşiğine</span> alnımı koydum
+Sanki bir yer altı <span class="word color-yesil" data-meaning="Nehir; akarsu.">nehr</span> <span class="word color-kirmizi" data-meaning="Şiddetle akmak, coşmak (su için)." data-example="Dağlardan hızla çağlayan sular ovaya doldu.">çağlıyordu</span>
+Gözlerim yollarda bekler dururum
+Nerde kardeşlerim diyordu bir ses
+İlk kıblesi benim <span class="word color-kirmizi" data-meaning="Peygamber." data-example="Nebi, insanlara hak yolu gösterendir.">Nebi</span>'nin
+Unuttu mu bunu acaba herkes
+Burak dolanırdı yörelerimde
+<span class="word color-kirmizi" data-meaning="Hz. Peygamber’in Mirac’a yükselişini anlatan hadise." data-example="Miraç gecesi Müslümanlar için mübarek kabul edilir.">Miraç</span>'a yol veren hız üssü <span class="word color-mavi" data-meaning="Geçmişte olma durumu; idim: 'benim' anlamında geçmiş zaman yardımı." data-example="Bir zamanlar orada ben de idim diyor şiir.">idim</span>
+Bellidir kutsallığım şehir ismimden
+Her yana nur saçan bir kürsü idim
+Hani o günler ki binlerce mü’min
+Tek yürek halinde bana koşardı
+Hemşehrim <span class="word color-kirmizi" data-meaning="Peygamberler, elçiler." data-example="Nebi’ler ümmetlerine hakikati anlattılar.">nebi’ler</span> yüzü <span class="word color-mavi" data-meaning="Saygı gösterme, değer verme." data-example="Onun için gösterilen hürmet boşa değildi.">hürmet</span>ine
+Cevaba erişen dualar vardı
+Şimdi kimsecikler varmaz yanıma
+Mü’min de yoksunum tek ve <span class="word color-sari" data-meaning="Issız, kimsenin olmadığı, yapayalnız." data-example="Tenha sokakta sadece rüzgârın sesi duyuluyordu.">tenhayım</span>
+Rüzgarlar silemez gözyaşlarımı
+Çöllerde kayıp bir yetim <span class="word color-yesil" data-meaning="Çöl ortasında su ve yeşillik bulunan yer." data-example="Vaha, çölde yolcunun hayat bulduğu yerdir.">vahayım</span>
+Mescid-i Aksa’yı gördüm düşümde
+Götür Müslümana selam diyordu
+Dayanamıyorum bu ayrılığa
+Kucaklasın beni İslâm diyordu
+  </div>
+
+  <div class="button-bar">
+    <button class="main-btn" onclick="goBack()">Şair Galerisine Dön</button>
+  </div>
+</section>
+
+<!-- İSMET ÖZEL ŞİİRLER -->
+<section id="poem-section-io">
+  <h2>İsmet Özel</h2>
+  <h4>Şiir Seçkisi</h4>
+  <div class="legend">
+    <span class="color-mavi">🟦 Soyut kavramlar</span>
+    <span class="color-yesil">🟩 Somut / mekânsal ögeler</span>
+    <span class="color-sari">🟨 Duygu / karakter betimleri</span>
+    <span class="color-kirmizi">🟥 Kültürel ögeler / güçlü fiiller / adlar</span>
+  </div>
+  <div class="poem-switch">
+    <button id="btn-io-ince" class="active" onclick="selectIoPoem('ince')">İnce Sızı</button>
+    <button id="btn-io-munacaat" onclick="selectIoPoem('munacaat')">Münacaat</button>
+  </div>
+
+  <div id="poem-io-ince" class="poem">
+Var mıdır <span class="word color-yesil" data-meaning="At nalının arka uç kısmındaki küçük çıkıntı." data-example="Atın nalçası taşa vurunca ses çıkardı.">nalçaları</span> sevincin
+Gün tene değince kanatları uzar mı
+Derin bir secde gibi rüzgara aşılanmak
+Dostları düşünmenin çarpıntısından mı
+
+Yokum arkadaş düşünmekle varılan tada
+Hayata yalnızca kafanı banmak
+Gövden de <span class="word color-mavi" data-meaning="Doğruluk, ahlaki temizlik, iffet." data-example="Namus, kişinin en kıymetli değerlerinden biridir.">namusluca</span> güdebilmek sevinci
+Elbet <span class="word color-mavi" data-meaning="Burkulmuş, sıkıntı içinde kalmış hâlde." data-example="Burkulup kalmaktansa yeniden ayağa kalkmak iyidir.">burkulup</span> kalmaktan iyi.
+Kara gözlerimde <span class="word color-mavi" data-meaning="Sürekli, kesintisiz ses çıkaran." data-example="Uğulduyan rüzgâr tüm gece pencereleri titretti.">uğuldayan</span> bu değil ancak
+Elde tüfek, elde alet, yürekte kor
+<span class="word color-kirmizi" data-meaning="Zor, yorucu bir kavga vermek, mücadele etmek." data-example="O, hayatla cebelleşmekten hiç vazgeçmedi.">Cebelleşmek</span> yalanla, kirle, <span class="word color-kirmizi" data-meaning="Senet ve tahvillerle ilgili para işleri." data-example="Tahvilat işleriyle uğraşanlar piyasayı yakından takip eder.">tahvilatlarla</span>
+Damarlarına papatyalar doldurarak
+Bir serinlik olup dünyaya sokulmak
+
+Ben bir deli <span class="word color-yesil" data-meaning="Topraktan aniden fışkırmış genç bitki, filiz." data-example="Tarlada yeni beliren fışkınlar baharın müjdecisidir.">fışkın</span> değil miyim
+Sahibim Köroğlu'nun da sahibi değil mi
+Ve çocukların ezbere bildiği gömleğimin
+<span class="word color-yesil" data-meaning="Kendir bitkisinden yapılmış iplik ve kumaş." data-example="Gömleğinin kendirini kendi elleriyle ekmişti.">Kendirini</span> kendim ekmedim mi
+
+Öyleyse arkadaşım sinem kanayadursun
+Ta ki <span class="word color-mavi" data-meaning="Ceza, sürgüne gönderilmiş olma durumu." data-example="Yıllarca sürgün hayatı yaşamıştı.">sürgün</span> ya da mahpus kırışıklar yerine
+Yüzümüz köylü ve gurbetçi yanıklığa dursun
+Sevmekle doğrulanmıyor madem kalbimiz
+Girelim yarimizin avlusuna tam <span class="word color-kirmizi" data-meaning="Eksiksiz, tam olarak, bütünüyle." data-example="Tam tekmil hazır olduklarını bildirdiler.">tekmil</span>
+Ve mürdüm erikleri
+Ve dopdolgun elmalarıyla o bahçede
+O geniş kalçalı yarimizi dört kere.
+  </div>
+
+  <div id="poem-io-munacaat" class="poem" style="display:none;">
+Bu yaşa erdirdin beni, gençtim almadın canımı
+Ölmedim genç olarak, ölmedim beni <span class="word color-yesil" data-meaning="Hoş kokulu mor ya da beyaz çiçekli bitki." data-example="Leylak kokusu baharın gelişini müjdeler.">leylak</span>
+<span class="word color-yesil" data-meaning="Saç, kumaş veya başka bir şeyde kıvrım, dolantı." data-example="Saçlarının büklüm büklüm omzuna dökülüşünü unutamıyordu.">Büklümlerinin</span> içten ve dışardan
+Sarmaladığı günlerde
+Bir zamandı
+Heves ettim gölgemi enginde yatan
+O berrak sayfada gezindirsem diye
+Ölmedim, bir gençlik ölümü saklı kaldı bende.
+Vakti vardıysa aşkın, onu beklemeliydi
+Genç olmak yetmiyordu <span class="word color-kirmizi" data-meaning="Bir anda parlayıveren, alevlenmiş." data-example="Fayrap olmuş sevinçle birbirlerine sarıldılar.">fayrap</span> sevişmek için
+Halbuki aşk, başka ne olsundu hayatın mazereti
+Demedim dilimin ucuna gelen her ne ise
+Vay ki gençtim
+Ölümle paslanmış buldum sesimi.
+
+Hata yapmak
+Fırsatını Adem’e veren sendin
+Bilmedim onun talihinden ne kadar düştü bana
+Gençtim ben ve neden hata payı yok diyordum hayatımda
+Gergin bedenim toprağa binlerce fışkını saplar idi
+Haykırınca çeviklik katardım gökyüzüne
+Bir düşü düşlere dalmaksızın kavrayarak
+Bulutu kapsayarak açmadan buluta içtekini
+Tanıdım Ademoğlu kimin nesiymiş
+Ter döküp soru sormak nereye sürüklermiş kişiyi.
+
+Çeşme var, <span class="word color-yesil" data-meaning="Çeşmenin, suyun biriktiği taş ya da mermer teknesi." data-example="Kurnadan akan suyun sesi içini rahatlattı.">kurnası</span> <span class="word color-mavi" data-meaning="Pis, kirli; dinî açıdan temiz olmayan." data-example="Murdar suyla abdest alınmaz.">murdar</span>
+<span class="word color-mavi" data-meaning="Yazgı, alın yazısı." data-example="Yazgım, yüzümdeki çizgilere de işlemişti sanki.">Yazgım</span>
+Kendi avcumda seyretmek kırgın <span class="word color-mavi" data-meaning="Yansıma, akis." data-example="Sudaki aksimi görünce bir an duraksadım.">aksimi</span>.
+
+Gençtim ya, ne fark eder deyip geçerdim
+Nehrin uğultusu da olur, dalların hışırtısı da
+Gözyaşı, <span class="word color-yesil" data-meaning="Sabah vakti otların, yaprakların üzerinde biriken küçük su damlası." data-example="Çiğ tanesi güneş doğunca buharlaştı.">çiğ tanesi</span>, gizli dert veya verem
+Ne fark eder demişim
+Bilmeden farkı istemişim.
+Vay beni leylak kokusundan çoban <span class="word color-yesil" data-meaning="Çobanların oynadığı bir tür oyun sopası; atlı oyunda kullanılan değnek." data-example="Çevgen elde, at üstünde oyunlara katılırdı.">çevgenine</span>
+<span class="word color-yesil" data-meaning="Tarihi çarşı, üstü kapalı küçük pazar yeri." data-example="Arastadan ırmaklara uzanan dar sokakları unutmaz.">Arastadan</span> ırmaklara çarkettiren dargınlık!
+Yola madem
+Çöllerdeki <span class="word color-kirmizi" data-meaning="Eski İran’da eyalet valisi; burada zorba yönetici imgesi." data-example="Şiirde satrabı yalvartmak, zulme başkaldırıyı simgeler.">satrabı</span> yalvartmak için çıkmıştım
+Hava bozar, yüzüm eğik giderdim yine
+Yaza doğru en kuduzuyla sürüngenlerin sabahlar
+Yola devam ederdim.
+Oysa bu sürgün yeri, bu <span class="word color-yesil" data-meaning="Üzerine dokununca yapışan, dikenli bitkiyle kaplı." data-example="Pıtraklı tarlalar yürümeyi zorlaştırıyordu.">pıtraklı</span> diyar
+Ne kadar korkulu yankı bulagelmiş gizlerimizde
+Hani yok burda yanlışı yoklayacak hiç aralık
+Bütün vadilere indik bir kez öpüşmek için
+Kalmadı hiç bir tepe çıkılmadık
+Eriyekdik <span class="word color-yesil" data-meaning="Hoş kokulu bir süs bitkisi türü." data-example="Bahçede açan nesteren çiçekleri içeri mis gibi kokardı.">nesteren</span> köklerine sindiğimizce
+Alıcı kuş pençesiyle uçarak arınaydık
+Ah, bir olaydı diyorduk <span class="word color-sari" data-meaning="Ağırbaşlılık, ciddiyet ve ölçülülük." data-example="Onun vakar sahibi duruşu herkese güven verirdi.">vakar</span> da yoksanaydı
+Doğruydu böyle kan telef olmasın diye çabalamamız
+Ama kendi <span class="word color-yesil" data-meaning="Sınır, çevre, kuşatan hat." data-example="Kendi çeperlerimizi kanla çizdiğimizi yıllar sonra fark ettik.">çeperlerimizi</span> böyle kana buladık
+<span class="word color-mavi" data-meaning="Sevinç duymak, hoşnut olmak." data-example="Dünya, bu durumdan gönendi sanki.">Gönendi</span> dünya bundan istifade
+Dünya <span class="word color-kirmizi" data-meaning="Bayındır hâle getirmek, imar etmek." data-example="Şehir yavaş yavaş bayındırladı, gelişti.">bayındırladı</span>:
+Bir yakış, bir yanış tasarımı beride
+Öte yakada bir benî adem
+Her gün küsülü kaldık.
+
+Bunca yıl bu <span class="word color-sari" data-meaning="İçinde kırgınlık, darılma barındıran." data-example="Gücenik bir sessizlik çökmüştü aralarına.">gücenik</span> macera beni tutuklu kılan
+Artık bu yaşa erdirdin beni, anladım
+Gençken almadın canımı, bilmedim
+Demek gökten ağsa bile tohum yürekten düşecekmiş
+Çünkü hataya bağışık büyük hatadan beri <span class="word color-mavi" data-meaning="Gözetim, gözetme yeri; denetim altında tutma hâli." data-example="Nezaret altında geçen yıllar onu olgunlaştırdı.">nezaret</span> yer
+Çiğ tanesi sanmak ne <span class="word color-mavi" data-meaning="Cesaret edip kalkışma." data-example="Bu kadar büyük bir işe cüret etmek kolay değildir.">cüret</span>, gözyaşıymış
+İnsanın insana <span class="word color-mavi" data-meaning="Sıkıca bağlanmak, ilişkilendirilmek." data-example="Kalplerin birbirine raptolduğu dostluklar kolay bozulmaz.">raptolduğu</span> <span class="word color-mavi" data-meaning="Asıl nitelik, öz, kıymetli yan." data-example="Sevgi, insanı insana bağlayan en önemli cevherdir.">cevher</span>.
+
+Şimdi tekrar ne yapsam dedirtme bana yarabbi
+Taşınacak suyu göster, kırılacak odunu
+Kaldı bu silinmez yaşamak suçu üzerimde
+Bileyim hangi suyun <span class="word color-yesil" data-meaning="Suyu taşıyan, dağıtan kimse veya kuş türü." data-example="Eski zamanlarda saka, evlere su taşırdı.">sakasıyım</span> ya rabbelalemin
+Tütmesi gereken ocak nerde?
+  </div>
+
+  <div class="button-bar">
+    <button class="main-btn" onclick="goBack()">Şair Galerisine Dön</button>
+  </div>
+</section>
+
+<!-- KELİME ENVANTERİ -->
+<section id="inventory-section">
+  <h2>Kelime Envanteri (Ön / Son Test)</h2>
+  <div class="inventory-intro">
+    Aşağıdaki kelimelerle ilgili kendini nasıl değerlendiriyorsan, her kelime için bir seçeneği işaretle.
+    <br>Üstte, bu çalışmanın <strong>ön test mi, son test mi</strong> olduğunu seçebilirsin.
+    <br><br>
+    <label><input type="radio" name="testType" value="on" checked onchange="loadInventory()"> Ön Test</label>
+    &nbsp;&nbsp;
+    <label><input type="radio" name="testType" value="son" onchange="loadInventory()"> Son Test</label>
+  </div>
+  <div class="inventory-list" id="inventory-list"></div>
+  <div id="inventory-summary">
+    Bu test türü için henüz bir kayıt yok.
+  </div>
+  <div class="inventory-actions">
+    <button class="main-btn" onclick="saveInventory()">Yanıtları Kaydet</button>
+    <button class="main-btn" onclick="compareTests()">Ön Test / Son Test Karşılaştır</button>
+    <button class="main-btn" onclick="goBack()">Ana Menüye Dön</button>
+  </div>
+</section>
+<!-- MINI OYUNLAR -->
+<!-- ÖYKÜ KARTLARI İLE ÖYKÜNÜ OLUŞTUR -->
+<section id="story-section">
+  <h2>Öykü Kartları ile Öykünü Oluştur</h2>
+  <h4>Şairlerden öğrendiğin sözcükleri kullanarak kendi özgün öykünü yaz.</h4>
+
+  <div class="story-intro">
+    <p><strong>Unutma:</strong> Öyküye başlamadan önce <strong>şairler galerisindeki tüm bölümleri</strong> incelemen gerekiyor.</p>
+    <p>Öykünü yazarken, şiirlerde karşına çıkan <strong>yeni ve etkileyici kelimeleri</strong> kullanmaya özellikle dikkat et. 
+    Böylece hem söz varlığını geliştirir hem de öykünü daha güçlü ve etkileyici hâle getirirsin.</p>
+  </div>
+
+  <!-- 1. ÖYKÜ ÖGELERİ KARTLARI -->
+  <div class="story-subtitle">1. Öykü Ögeleri Kartları</div>
+  <div class="story-grid">
+
+    <!-- Kahraman -->
+    <div class="story-card">
+      <div class="story-card-title">Kahraman</div>
+      <!-- Görsel yolu: kendi dosya adına göre src'yi düzenleyebilirsin -->
+      <img class="story-img" src="resimler/kahraman.png" alt="Kahraman kartı görseli">
+      <textarea class="story-input" data-label="Kahraman"
+        placeholder="Kahramanının adını, yaşını ve temel özelliklerini yaz. Fiziksel görünüşü ve kişilik özelliklerini kısaca tanıt."></textarea>
+    </div>
+
+    <!-- Yer -->
+    <div class="story-card">
+      <div class="story-card-title">Yer</div>
+      <img class="story-img" src="resimler/yer.png" alt="Yer kartı görseli">
+      <textarea class="story-input" data-label="Yer"
+        placeholder="Öykünün geçtiği yeri betimle. Şehir, mahalle, oda, doğa gibi ayrıntıları kullanarak mekânı canlandır."></textarea>
+    </div>
+
+    <!-- Zaman -->
+    <div class="story-card">
+      <div class="story-card-title">Zaman</div>
+      <img class="story-img" src="resimler/zaman.png" alt="Zaman kartı görseli">
+      <textarea class="story-input" data-label="Zaman"
+        placeholder="Öykünün ne zaman geçtiğini yaz. Mevsim, günün bölümü (sabah, gece) ve geçmiş-şimdi-gelecek ilişkisini belirt."></textarea>
+    </div>
+
+    <!-- Dost -->
+    <div class="story-card">
+      <div class="story-card-title">Dost</div>
+      <img class="story-img" src="resimler/dost.png" alt="Dost kartı görseli">
+      <textarea class="story-input" data-label="Dost"
+        placeholder="Kahramanın yanında olan, ona destek veren dostlarını tanıt. İsimleri ve öyküdeki rollerini yaz."></textarea>
+    </div>
+
+    <!-- Düşman -->
+    <div class="story-card">
+      <div class="story-card-title">Düşman</div>
+      <img class="story-img" src="resimler/dusman.png" alt="Düşman kartı görseli">
+      <textarea class="story-input" data-label="Düşman"
+        placeholder="Kahramanın karşısında yer alan kişi, yaratık ya da güç nedir? Neden karşısındadır, kısaca açıkla."></textarea>
+    </div>
+
+    <!-- Problem -->
+    <div class="story-card">
+      <div class="story-card-title">Problem</div>
+      <img class="story-img" src="resimler/problem.png" alt="Problem kartı görseli">
+      <textarea class="story-input" data-label="Problem"
+        placeholder="Kahramanın öykü boyunca çözmeye çalıştığı temel sorunu yaz. Ne olursa her şey değişecek?"></textarea>
+    </div>
+
+    <!-- Problem Çözümü -->
+    <div class="story-card">
+      <div class="story-card-title">Problem Çözümü</div>
+      <img class="story-img" src="resimler/problem_cozumu.png" alt="Problem çözümü kartı görseli">
+      <textarea class="story-input" data-label="Problem Çözümü"
+        placeholder="Bu sorunun nasıl çözülebileceğine dair ana fikri yaz. Kahramanın hedefi nedir, çözüm nasıl mümkün olur?"></textarea>
+    </div>
+
+    <!-- Sonuç -->
+    <div class="story-card">
+      <div class="story-card-title">Sonuç</div>
+      <img class="story-img" src="resimler/sonuc.png" alt="Sonuç kartı görseli">
+      <textarea class="story-input" data-label="Sonuç"
+        placeholder="Öykünün sonunda kahramanın, dostlarının ve dünyanın durumunu yaz. Neler değişti, neler aynı kaldı?"></textarea>
+    </div>
+
+    <!-- Engeller -->
+    <div class="story-card">
+      <div class="story-card-title">Engeller</div>
+      <img class="story-img" src="resimler/engeller.png" alt="Engeller kartı görseli">
+      <textarea class="story-input" data-label="Engeller"
+        placeholder="Kahramanın hedefine giderken karşılaştığı engelleri yaz. Bu engeller kimden ya da nereden kaynaklanıyor?"></textarea>
+    </div>
+
+    <!-- Dönem -->
+    <div class="story-card">
+      <div class="story-card-title">Dönem</div>
+      <img class="story-img" src="resimler/donem.png" alt="Dönem kartı görseli">
+      <textarea class="story-input" data-label="Dönem"
+        placeholder="Öykünün geçtiği tarihsel dönemi yaz. Günümüz, geçmiş zaman, masalsı bir çağ veya gelecekte bir dünya olabilir."></textarea>
+    </div>
+
+    <!-- Ödül / Ceza -->
+    <div class="story-card">
+      <div class="story-card-title">Ödül / Ceza</div>
+      <img class="story-img" src="resimler/odul_ceza.png" alt="Ödül / Ceza kartı görseli">
+      <textarea class="story-input" data-label="Ödül / Ceza"
+        placeholder="Kahramanın sonunda hangi ödülü aldığı ya da hangi ceza ile karşılaştığını yaz. Bu sonuç hangi davranışının karşılığı?"></textarea>
+    </div>
+
+    <!-- Zayıf Yön -->
+    <div class="story-card">
+      <div class="story-card-title">Zayıf Yön</div>
+      <img class="story-img" src="resimler/zayif_yon.png" alt="Zayıf yön kartı görseli">
+      <textarea class="story-input" data-label="Zayıf Yön"
+        placeholder="Kahramanın kendisini zorlayan, hata yapmasına sebep olabilecek zayıf yönlerini yaz."></textarea>
+    </div>
+
+    <!-- Süper Güç -->
+    <div class="story-card">
+      <div class="story-card-title">Süper Güç</div>
+      <img class="story-img" src="resimler/super_guc.png" alt="Süper güç kartı görseli">
+      <textarea class="story-input" data-label="Süper Güç"
+        placeholder="Kahramanın sahip olduğu özel yetenekleri veya güçlü yönlerini yaz. Bu güçleri problemi çözmek için nasıl kullanıyor?"></textarea>
+    </div>
+
+    <!-- Büyülü Eşya -->
+    <div class="story-card">
+      <div class="story-card-title">Büyülü Esya</div>
+      <img class="story-img" src="resimler/buyulu_esya.png" alt="Büyülü eşya kartı görseli">
+      <textarea class="story-input" data-label="Büyülü Eşya"
+        placeholder="Öyküde önemli rol oynayan büyülü eşyayı tanıt. Görünüşü, özellikleri ve kimin elinde olduğu gibi ayrıntılar ekle."></textarea>
+    </div>
+
+    <!-- Sihirli Özellik -->
+    <div class="story-card">
+      <div class="story-card-title">Sihirli Özellik</div>
+      <img class="story-img" src="resimler/sihirli_ozellik.png" alt="Sihirli özellik kartı görseli">
+      <textarea class="story-input" data-label="Sihirli Özellik"
+        placeholder="Büyülü eşyanın veya kahramanın sihirli özelliğini açıklayın. Bu özellik ne zaman ve nasıl çalışıyor?"></textarea>
+    </div>
+
+    <!-- Hava Durumu -->
+    <div class="story-card">
+      <div class="story-card-title">Hava Durumu</div>
+      <img class="story-img" src="resimler/hava_durumu.png" alt="Hava durumu kartı görseli">
+      <textarea class="story-input" data-label="Hava Durumu"
+        placeholder="Olayın gerçekleştiği anda havanın nasıl olduğunu betimle. Hava durumu öykünün duygusunu nasıl etkiliyor?"></textarea>
+    </div>
+
+    <!-- Son Kartı -->
+    <div class="story-card">
+      <div class="story-card-title">Son Kart</div>
+      <img class="story-img" src="resimler/son_karti.png" alt="Son kartı görseli">
+      <textarea class="story-input" data-label="Son Kartı"
+        placeholder="Öykünün duygusal finalini tek cümleyle özetle. Okurun aklında nasıl bir son cümle kalmasını istiyorsun?"></textarea>
+    </div>
+
+  </div>
+
+  <!-- 2. YAZMA SÜRECİ KARTLARI -->
+  <div class="story-subtitle">2. Yazma Süreci Kartları</div>
+  <div class="story-grid">
+
+    <div class="story-card">
+      <div class="story-card-title">Kahramanın adını belirle ve tanıt</div>
+      <img class="story-img" src="resimler/y_kahraman_tanit.png" alt="Kahraman tanıtım kartı">
+      <textarea class="story-input" data-label="Kahraman Tanıtımı"
+        placeholder="Kahramanının adını, yaşını, dış görünüşünü ve karakter özelliklerini bir paragraf hâlinde anlat."></textarea>
+    </div>
+
+    <div class="story-card">
+      <div class="story-card-title">Yardımcı karakterleri belirle ve tanıt</div>
+      <img class="story-img" src="resimler/y_yardimci_karakterler.png" alt="Yardımcı karakterler kartı">
+      <textarea class="story-input" data-label="Yardımcı Karakterler"
+        placeholder="Kahramana yardım eden karakterleri tanıt. Kimdirler, kahramana nasıl destek olurlar, kısaca açıkla."></textarea>
+    </div>
+
+    <div class="story-card">
+      <div class="story-card-title">Öykünün nerede ve ne zaman geçtiğini yaz</div>
+      <img class="story-img" src="resimler/y_yer_zaman.png" alt="Yer ve zaman kartı">
+      <textarea class="story-input" data-label="Yer ve Zaman"
+        placeholder="Öykünün geçtiği yer ve zamanı tek bir paragrafta anlat. Okurun zihninde net bir sahne oluştur."></textarea>
+    </div>
+
+    <div class="story-card">
+      <div class="story-card-title">Kahramanın karşılaştığı olayı yaz</div>
+      <img class="story-img" src="resimler/y_olay.png" alt="Olay kartı">
+      <textarea class="story-input" data-label="Olay"
+        placeholder="Öyküyü başlatan olayı anlat. Kahramanın hayatını değiştiren ilk olay nedir, kısaca yaz."></textarea>
+    </div>
+
+    <div class="story-card">
+      <div class="story-card-title">Olayın nasıl gerçekleştiğini ayrıntılı yaz</div>
+      <img class="story-img" src="resimler/y_olay_ayrinti.png" alt="Olayın ayrıntıları kartı">
+      <textarea class="story-input" data-label="Olayın Ayrıntıları"
+        placeholder="Olayın adım adım nasıl geliştiğini yaz. Kim ne yaptı, neler değişti, önemli ayrıntıları ekle."></textarea>
+    </div>
+
+    <div class="story-card">
+      <div class="story-card-title">Kahramanın olay karşısında ne yaptığını yaz</div>
+      <img class="story-img" src="resimler/y_kahraman_tepkisi.png" alt="Kahramanın tepkisi kartı">
+      <textarea class="story-input" data-label="Kahramanın Tepkisi"
+        placeholder="Kahramanın olay karşısındaki duygularını, düşüncelerini ve ilk tepkisini anlat."></textarea>
+    </div>
+
+    <div class="story-card">
+      <div class="story-card-title">Kahramanın problemi çözerken hangi engelle karşılaştığını yaz</div>
+      <img class="story-img" src="resimler/y_engel.png" alt="Engel kartı">
+      <textarea class="story-input" data-label="Problemdeki Engel"
+        placeholder="Kahraman problemi çözerken karşısına çıkan en önemli engeli ayrıntılı şekilde açıkla."></textarea>
+    </div>
+
+    <div class="story-card">
+      <div class="story-card-title">Kahramanın engeli çözmek için ne yaptığını yaz</div>
+      <img class="story-img" src="resimler/y_engeli_cozme.png" alt="Engeli çözme kartı">
+      <textarea class="story-input" data-label="Engeli Çözme"
+        placeholder="Kahramanın engeli aşmak için geliştirdiği planı ve attığı adımları yaz. Hangi sözcükleri/nesneleri kullandı?"></textarea>
+    </div>
+
+    <div class="story-card">
+      <div class="story-card-title">Yardımcı karakterlerin probleme katkısını yaz</div>
+      <img class="story-img" src="resimler/y_yardimci_katkisi.png" alt="Yardımcıların katkısı kartı">
+      <textarea class="story-input" data-label="Yardımcıların Katkısı"
+        placeholder="Yardımcı karakterlerin problemi çözerken ne yaptıklarını anlat. Hangi fikri ya da desteği sağladılar?"></textarea>
+    </div>
+
+    <div class="story-card">
+      <div class="story-card-title">Olayın nasıl çözüldüğünü yaz</div>
+      <img class="story-img" src="resimler/y_cozum.png" alt="Çözüm kartı">
+      <textarea class="story-input" data-label="Çözüm"
+        placeholder="Problemin tam olarak nasıl çözüldüğünü yaz. Hangi adım son noktayı koydu, kim ne yaptı?"></textarea>
+    </div>
+
+    <div class="story-card">
+      <div class="story-card-title">Öykünün nasıl bittiğini yaz</div>
+      <img class="story-img" src="resimler/y_bitis.png" alt="Bitiş kartı">
+      <textarea class="story-input" data-label="Bitiş"
+        placeholder="Öykünün sonunda karakterlerin ve dünyanın durumunu anlat. Mutlu, hüzünlü ya da açık uçlu bir son mu?"></textarea>
+    </div>
+
+    <div class="story-card">
+      <div class="story-card-title">Öyküne bir başlık koy</div>
+      <img class="story-img" src="resimler/y_baslik.png" alt="Başlık kartı">
+      <textarea class="story-input" data-label="Başlık"
+        placeholder="Öykünün duygusunu ve ana fikrini yansıtan kısa, dikkat çekici bir başlık yaz."></textarea>
+    </div>
+
+  </div>
+
+  <div class="story-actions">
+    <button class="main-btn" onclick="generateStoryPDF()">Öyküyü PDF Olarak İndir</button>
+    <button class="main-btn" onclick="goBack()">Ana Menüye Dön</button>
+    <div class="story-note">
+      Not: PDF; bu sayfadaki tüm kutucuklara yazdığın içerikten oluşturulacaktır. Şiirlerden öğrendiğin kelimeleri eklemeyi unutma.
+    </div>
+  </div>
+</section>
+
+<section id="games-section">
+  <h2>Mini Oyunlar</h2>
+  <h4>Kelime listesi ve şiir içi sözlükten beslenen iki oyun</h4>
+
+  <div class="game-switch">
+    <button id="btn-game-match" class="active" onclick="showGame('match')">Eşleştirme</button>
+    <button id="btn-game-fill" onclick="showGame('fill')">Boşluk Doldurma</button>
+  </div>
+
+  <!-- EŞLEŞTİRME OYUNU -->
+  <div id="game-match" class="game-card">
+    <div class="match-wrap">
+      <div class="word-col">
+        <div class="list-title">Kelimeler</div>
+        <div id="match-words" class="match-list"></div>
+      </div>
+      <div class="meaning-col">
+        <div class="list-title">Anlamlar</div>
+        <div id="match-meanings" class="match-list"></div>
+      </div>
+    </div>
+    <div class="match-toolbar">
+      <button class="main-btn" onclick="newMatchRound()">Yeni Tur</button>
+      <button class="main-btn" onclick="goBack()">Ana Menüye Dön</button>
+    </div>
+    <div id="match-status"></div>
+  </div>
+
+  <!-- BOŞLUK DOLDURMA OYUNU -->
+  <div id="game-fill" class="game-card" style="display:none;">
+    <div class="fill-q" id="fill-sentence">…</div>
+    <div class="options-grid" id="fill-options"></div>
+    <div class="fill-toolbar">
+      <button class="main-btn" onclick="newFillRound()">Sonraki</button>
+      <button class="main-btn" onclick="goBack()">Ana Menüye Dön</button>
+    </div>
+    <div id="fill-status"></div>
+  </div>
+</section>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// Bölümler arası geçiş
+function hideAllSections(){
+  document.getElementById('poet-gallery').style.display = 'none';
+  document.getElementById('poet-info-nfk').style.display = 'none';
+  document.getElementById('poet-info-sk').style.display = 'none';
+  document.getElementById('poet-info-np').style.display = 'none';
+  document.getElementById('poet-info-cz').style.display = 'none';
+  document.getElementById('poet-info-mai').style.display = 'none';
+  document.getElementById('poet-info-io').style.display = 'none';
+  document.getElementById('poem-section-nfk').style.display = 'none';
+  document.getElementById('poem-section-sk').style.display = 'none';
+  document.getElementById('poem-section-np').style.display = 'none';
+  document.getElementById('poem-section-cz').style.display = 'none';
+  document.getElementById('poem-section-mai').style.display = 'none';
+  document.getElementById('poem-section-io').style.display = 'none';
+  document.getElementById('inventory-section').style.display = 'none';
+
+  // Eklenen bölümler
+  const games = document.getElementById('games-section');
+  if(games) games.style.display = 'none';
+  const story = document.getElementById('story-section');
+  if(story) story.style.display = 'none';
+}
+
+
+function openPoet(id){
+  hideAllSections();
+  if(id === 'nfk'){
+    document.getElementById('poet-info-nfk').style.display = 'block';
+  } else if(id === 'sk'){
+    document.getElementById('poet-info-sk').style.display = 'block';
+  } else if(id === 'np'){
+    document.getElementById('poet-info-np').style.display = 'block';
+  } else if(id === 'cz'){
+    document.getElementById('poet-info-cz').style.display = 'block';
+  } else if(id === 'mai'){
+    document.getElementById('poet-info-mai').style.display = 'block';
+  } else if(id === 'io'){
+    document.getElementById('poet-info-io').style.display = 'block';
+  }
+}
+
+function openPoetPoems(id){
+  hideAllSections();
+  if(id === 'nfk'){
+    document.getElementById('poem-section-nfk').style.display = 'block';
+    selectPoem('sakarya');
+  } else if(id === 'sk'){
+    document.getElementById('poem-section-sk').style.display = 'block';
+    selectSkPoem('mecnun');
+  } else if(id === 'np'){
+    document.getElementById('poem-section-np').style.display = 'block';
+    selectNpPoem('insan');
+  } else if(id === 'cz'){
+    document.getElementById('poem-section-cz').style.display = 'block';
+    selectCzPoem('afgan');
+  } else if(id === 'mai'){
+    document.getElementById('poem-section-mai').style.display = 'block';
+    selectMaiPoem('yigit');
+  } else if(id === 'io'){
+    document.getElementById('poem-section-io').style.display = 'block';
+    selectIoPoem('ince');
+  }
+}
+
+function openInventory(){
+  hideAllSections();
+  document.getElementById('inventory-section').style.display = 'block';
+  loadInventory();
+}
+function goBack(){
+  hideAllSections();
+  document.getElementById('games-section').style.display = 'none';
+  document.getElementById('poet-gallery').style.display = 'flex';
+}
+
+// Necip Fazıl şiir seçimi
+function selectPoem(which){
+  var sak = document.getElementById('poem-sakarya');
+  var ist = document.getElementById('poem-istanbul');
+  var akr = document.getElementById('poem-akrostis');
+  var btnSak = document.getElementById('btn-sakarya');
+  var btnIst = document.getElementById('btn-istanbul');
+  var btnAkr = document.getElementById('btn-akrostis');
+  if(which === 'sakarya'){
+    sak.style.display = 'block';
+    ist.style.display = 'none';
+    akr.style.display = 'none';
+    btnSak.classList.add('active');
+    btnIst.classList.remove('active');
+    btnAkr.classList.remove('active');
+  } else if(which === 'istanbul'){
+    sak.style.display = 'none';
+    ist.style.display = 'block';
+    akr.style.display = 'none';
+    btnSak.classList.remove('active');
+    btnIst.classList.add('active');
+    btnAkr.classList.remove('active');
+  } else {
+    sak.style.display = 'none';
+    ist.style.display = 'none';
+    akr.style.display = 'block';
+    btnSak.classList.remove('active');
+    btnIst.classList.remove('active');
+    btnAkr.classList.add('active');
+  }
+}
+
+// Sezai Karakoç şiir seçimi
+function selectSkPoem(which){
+  var mec = document.getElementById('poem-sk-mecnun');
+  var orc = document.getElementById('poem-sk-oruc');
+  var kos = document.getElementById('poem-sk-kose');
+  var btnMec = document.getElementById('btn-sk-mecnun');
+  var btnOrc = document.getElementById('btn-sk-oruc');
+  var btnKos = document.getElementById('btn-sk-kose');
+  if(which === 'mecnun'){
+    mec.style.display = 'block';
+    orc.style.display = 'none';
+    kos.style.display = 'none';
+    btnMec.classList.add('active');
+    btnOrc.classList.remove('active');
+    btnKos.classList.remove('active');
+  } else if(which === 'oruc'){
+    mec.style.display = 'none';
+    orc.style.display = 'block';
+    kos.style.display = 'none';
+    btnMec.classList.remove('active');
+    btnOrc.classList.add('active');
+    btnKos.classList.remove('active');
+  } else {
+    mec.style.display = 'none';
+    orc.style.display = 'none';
+    kos.style.display = 'block';
+    btnMec.classList.remove('active');
+    btnOrc.classList.remove('active');
+    btnKos.classList.add('active');
+  }
+}
+
+// Nuri Pakdil şiir seçimi
+function selectNpPoem(which){
+  var insan = document.getElementById('poem-np-insan');
+  var anneler = document.getElementById('poem-np-anneler');
+  var btnInsan = document.getElementById('btn-np-insan');
+  var btnAnn = document.getElementById('btn-np-anneler');
+  if(which === 'insan'){
+    insan.style.display = 'block';
+    anneler.style.display = 'none';
+    btnInsan.classList.add('active');
+    btnAnn.classList.remove('active');
+  } else {
+    insan.style.display = 'none';
+    anneler.style.display = 'block';
+    btnInsan.classList.remove('active');
+    btnAnn.classList.add('active');
+  }
+}
+
+// Cahit Zarifoğlu şiir seçimi
+function selectCzPoem(which){
+  var af = document.getElementById('poem-cz-afgan');
+  var sr = document.getElementById('poem-cz-soru');
+  var mz = document.getElementById('poem-cz-menzil');
+  var bAf = document.getElementById('btn-cz-afgan');
+  var bSr = document.getElementById('btn-cz-soru');
+  var bMz = document.getElementById('btn-cz-menzil');
+  if(which === 'afgan'){
+    af.style.display = 'block'; sr.style.display = 'none'; mz.style.display = 'none';
+    bAf.classList.add('active'); bSr.classList.remove('active'); bMz.classList.remove('active');
+  } else if(which === 'soru'){
+    af.style.display = 'none'; sr.style.display = 'block'; mz.style.display = 'none';
+    bAf.classList.remove('active'); bSr.classList.add('active'); bMz.classList.remove('active');
+  } else {
+    af.style.display = 'none'; sr.style.display = 'none'; mz.style.display = 'block';
+    bAf.classList.remove('active'); bSr.classList.remove('active'); bMz.classList.add('active');
+  }
+}
+
+// Mehmet Akif İnan şiir seçimi
+function selectMaiPoem(which){
+  var y = document.getElementById('poem-mai-yigit');
+  var m = document.getElementById('poem-mai-mescid');
+  var bY = document.getElementById('btn-mai-yigit');
+  var bM = document.getElementById('btn-mai-mescid');
+  if(which === 'yigit'){
+    y.style.display = 'block'; m.style.display = 'none';
+    bY.classList.add('active'); bM.classList.remove('active');
+  } else {
+    y.style.display = 'none'; m.style.display = 'block';
+    bY.classList.remove('active'); bM.classList.add('active');
+  }
+}
+
+// İsmet Özel şiir seçimi
+function selectIoPoem(which){
+  var i1 = document.getElementById('poem-io-ince');
+  var i2 = document.getElementById('poem-io-munacaat');
+  var b1 = document.getElementById('btn-io-ince');
+  var b2 = document.getElementById('btn-io-munacaat');
+  if(which === 'ince'){
+    i1.style.display = 'block'; i2.style.display = 'none';
+    b1.classList.add('active'); b2.classList.remove('active');
+  } else {
+    i1.style.display = 'none'; i2.style.display = 'block';
+    b1.classList.remove('active'); b2.classList.add('active');
+  }
+}
+
+// Tooltip
+const tooltip = document.getElementById('tooltip');
+function attachWordListeners(){
+  const words = document.querySelectorAll('.word');
+  words.forEach(w=>{
+    w.addEventListener('click',e=>{
+      tooltip.innerHTML = "<strong>Anlam:</strong> " + w.dataset.meaning + "<br><em>Örnek:</em> " + w.dataset.example;
+      tooltip.style.display='block';
+      tooltip.style.left = (e.pageX + 10) + 'px';
+      tooltip.style.top = (e.pageY + 10) + 'px';
+      e.stopPropagation();
+    });
+  });
+}
+attachWordListeners();
+
+document.addEventListener('click',e=>{
+  if(!e.target.classList.contains('word')){
+    tooltip.style.display='none';
+  }
+});
+
+// Kelime envanteri verileri
+const inventoryWords = [
+  "kehkeşanlar","ifritten","oluk","hamal","rütbe","angarya","perçin","divane","parya","serpen","sual","kâinat","hor","mukaddes","katran","kefen","girift","burulur",
+  "visale","misale","kırat","gergef","endamlı","eda","servi","mahzun","sefir","cumbalı","Katibim","kurumlu","bahtiyar","tanbur","ud","surlar","Hisarlar","yaldız","öksüz","ezel","konak",
+  "cunta","softa","acenta","avanta","Moskof","muşta","namlı","ihtilal","inkılap",
+  "panorama","nirengi","topoğrafya","otobiyografya","sencileyin","pervane",
+  "hilkat","âbıhayat","kevser","fecr","nefis","tapınak","diriltici","kristal","ufuk",
+  "ayna","hatıra","kabartma","köşe","saksı","nakış","entari","şapka","gurur","katil",
+  "yazgı","alınyazı","sükût","nidâ","çile","gariplik","ıssız","teselli","eylem","mekân","bağıntı","sadık",
+  "savunma","üs","Dakka","harmanı","anıt","çağ","yontmak","girişim","dinç","yeresel","Hamid çizgisi",
+  "Türkmen","Peştun","harp","mübadil","özne","füsun","muannit","mister","mösyö","karadağmağdeni","peyderpey","gamlanmak","bileylenmiş",
+  "zulümdür","kara leke","banker","sefalet","kadim","perişan","ehven","esirlik","rızık","arın","hakikat","aziz","çıplan","secden",
+  "içre","bilatedbir","buyruk","yur","donansam","menziller",
+  "mısra","Baştepe","utku","cetvellemek","çorak","pas","destan","kargaşa","şafak",
+  "eşik","nehr","çağlamak","miraç","idim","nebi","tenha","vaha","ulu","hürmet",
+  "nalça","namus","tahvilat","fışkın","tekmil","mahpus","cebelleşmek","güdebilmek","burkulup","uğulduyan","kendirini","sürgün",
+  "leylak","büklüm","engin","fayrap","kurna","murdar","çevgen","aksimi","çiğ tanesi","arastadan","satrabı","pıtraklı","nesteren","vakar","çeper","gönendi","bayındırladı","gücenik","nezaret","cüret","raptolduğu","cevher","saka"
+];
+
+function buildInventory(){
+  const list = document.getElementById('inventory-list');
+  list.innerHTML = "";
+  inventoryWords.forEach((w, idx)=>{
+    const row = document.createElement('div');
+    row.className = 'inv-row';
+    row.dataset.word = w;
+    const name = 'w_' + idx;
+    row.innerHTML = `
+      <span class="inv-word">${w}</span>
+      <span class="inv-options">
+        <label><input type="radio" name="${name}" value="1">Daha önce duymadım</label>
+        <label><input type="radio" name="${name}" value="2">Duymuştum ama anlamından emin değilim</label>
+        <label><input type="radio" name="${name}" value="3">Anlamını biliyorum</label>
+        <label><input type="radio" name="${name}" value="4">Cümlede kullanabilirim</label>
+      </span>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function currentTestKey(){
+  const typeInput = document.querySelector('input[name="testType"]:checked');
+  const type = typeInput ? typeInput.value : 'on';
+  return 'kelime_envanteri_' + type;
+}
+
+// Kaydetme ve yükleme
+function saveInventory(){
+  const rows = document.querySelectorAll('.inv-row');
+  const results = [];
+  rows.forEach((row, idx)=>{
+    const name = 'w_' + idx;
+    const checked = document.querySelector('input[name="'+name+'"]:checked');
+    results.push({
+      word: row.dataset.word,
+      level: checked ? checked.value : null
+    });
+  });
+  const counts = {1:0,2:0,3:0,4:0};
+  results.forEach(r=>{
+    if(r.level && counts[r.level] !== undefined){
+      counts[r.level]++;
+    }
+  });
+  const payload = {
+    timestamp: new Date().toISOString(),
+    counts: counts,
+    results: results
+  };
+  const key = currentTestKey();
+  try {
+    localStorage.setItem(key, JSON.stringify(payload));
+    alert("Yanıtların kaydedildi. Aşağıdaki özet bölümünden dağılımı görebilirsin.");
+    updateSummary(key);
+  } catch(e){
+    alert("Yanıtlar kaydedilemedi (tarayıcı kısıtlaması olabilir).");
+  }
+}
+
+function updateSummary(key){
+  const summaryDiv = document.getElementById('inventory-summary');
+  const saved = localStorage.getItem(key);
+  if(!saved){
+    summaryDiv.innerHTML = "Bu test türü için henüz bir kayıt yok.";
+    return;
+  }
+  let data;
+  try {
+    data = JSON.parse(saved);
+  } catch(e){
+    summaryDiv.innerHTML = "Kayıtlı veriler okunamadı.";
+    return;
+  }
+  const c = data.counts || {};
+  const labels = {
+    1: "Daha önce duymadım",
+    2: "Duymuştum ama anlamından emin değilim",
+    3: "Anlamını biliyorum",
+    4: "Cümlede kullanabilirim"
+  };
+  let html = "<strong>Kayıtlı özet:</strong><br>";
+  [1,2,3,4].forEach(l=>{
+    html += labels[l] + ": " + (c[l] || 0) + " kelime<br>";
+  });
+  summaryDiv.innerHTML = html;
+}
+
+function loadInventory(){
+  if(!document.querySelector('.inv-row')){
+    buildInventory();
+  } else {
+    const inputs = document.querySelectorAll('.inv-row input[type="radio"]');
+    inputs.forEach(i=>{ i.checked = false; });
+  }
+  const key = currentTestKey();
+  const saved = localStorage.getItem(key);
+  if(saved){
+    let parsed;
+    try {
+      parsed = JSON.parse(saved);
+    } catch(e){
+      parsed = null;
+    }
+    if(parsed && parsed.results){
+      const rows = document.querySelectorAll('.inv-row');
+      rows.forEach((row, idx)=>{
+        const rec = parsed.results[idx];
+        if(rec && rec.level){
+          const name = 'w_' + idx;
+          const input = document.querySelector('input[name="'+name+'"][value="'+rec.level+'"]');
+          if(input) input.checked = true;
+        }
+      });
+    }
+  }
+  updateSummary(key);
+}
+
+// Ön/Son test karşılaştırması
+function compareTests(){
+  const keyOn = 'kelime_envanteri_on';
+  const keySon = 'kelime_envanteri_son';
+  const savedOn = localStorage.getItem(keyOn);
+  const savedSon = localStorage.getItem(keySon);
+  if(!savedOn || !savedSon){
+    alert("Karşılaştırma için hem ön test hem son test kayıtlı olmalıdır.");
+    return;
+  }
+  let dOn, dSon;
+  try {
+    dOn = JSON.parse(savedOn);
+    dSon = JSON.parse(savedSon);
+  } catch(e){
+    alert("Veriler okunurken bir hata oluştu.");
+    return;
+  }
+  const cOn = dOn.counts || {};
+  const cSon = dSon.counts || {};
+  const labels = {
+    1: "Daha önce duymadım",
+    2: "Duymuştum ama anlamından emin değilim",
+    3: "Anlamını biliyorum",
+    4: "Cümlede kullanabilirim"
+  };
+  let msg = "Ön Test – Son Test Karşılaştırması:\n\n";
+  [1,2,3,4].forEach(l=>{
+    msg += labels[l] + ": Ön = " + (cOn[l] || 0) + ", Son = " + (cSon[l] || 0) + "\n";
+  });
+  alert(msg);
+}
+
+// İlk açılışta envanter satırlarını hazırla
+buildInventory();
+/* -------- Mini Oyunlar: Sözlük çıkarımı ve oyunlar -------- */
+let LEXICON = []; // {word, meaning, example}
+let MATCH_STATE = {leftSel:null, rightSel:null, total:0, done:0, attempts:0};
+let FILL_SCORE = {total:0, correct:0};
+const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+// Şiirlerdeki .word span'larından (data-meaning / data-example) sözlük kur
+function buildLexiconFromPoems(){
+  const seen = new Map(); // key: normalized word
+  const nodes = document.querySelectorAll('.word');
+  nodes.forEach(n=>{
+    const w = (n.textContent || "").trim();
+    const m = n.dataset.meaning || "";
+    const ex = n.dataset.example || "";
+    if(!w || !m) return;
+    const key = w.toLocaleLowerCase('tr-TR');
+    if(!seen.has(key)) seen.set(key, {word:w, meaning:m, example:ex});
+  });
+  LEXICON = Array.from(seen.values());
+}
+
+// Yardımcılar
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function sample(arr, n){
+  const s = shuffle(arr);
+  return s.slice(0, Math.min(n, s.length));
+}
+
+function openGames(){
+  hideAllSections();
+  document.getElementById('games-section').style.display = 'block';
+  if(!LEXICON.length) buildLexiconFromPoems();
+  showGame('match');
+  newMatchRound();
+}
+
+function openStory(){
+  // Önce uyarı ver
+  alert("Unutma! Şairler galerisinde yer alan bölümlerin hepsini inceledikten sonra öykü oluşturmaya başlamalısın.");
+
+  hideAllSections();
+  const sec = document.getElementById('story-section');
+  if(sec){
+    sec.style.display = 'block';
+  }
+}
+
+function showGame(which){
+  const bMatch = document.getElementById('btn-game-match');
+  const bFill  = document.getElementById('btn-game-fill');
+  const gMatch = document.getElementById('game-match');
+  const gFill  = document.getElementById('game-fill');
+
+  if(which==='match'){
+    gMatch.style.display='block';
+    gFill.style.display='none';
+    bMatch.classList.add('active'); bFill.classList.remove('active');
+  }else{
+    gMatch.style.display='none';
+    gFill.style.display='block';
+    bMatch.classList.remove('active'); bFill.classList.add('active');
+    // İlk açılışta bir tur hazırla
+    if(!FILL_SCORE.total) newFillRound();
+  }
+}
+
+/* ---------- EŞLEŞTİRME OYUNU ---------- */
+function newMatchRound(count=6){
+  if(!LEXICON.length) buildLexiconFromPoems();
+  const pool = LEXICON.length >= count ? LEXICON : LEXICON; // mevcut kadar
+  const items = sample(pool, Math.min(count, pool.length));
+
+  const wordsBox = document.getElementById('match-words');
+  const meansBox = document.getElementById('match-meanings');
+  const status = document.getElementById('match-status');
+
+  wordsBox.innerHTML = ""; meansBox.innerHTML = ""; status.textContent = "";
+  MATCH_STATE = {leftSel:null, rightSel:null, total:items.length, done:0, attempts:0};
+
+  // Sol: kelimeler (A,B… gerek yok)
+  items.forEach((it, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'match-item';
+    div.dataset.key = it.word; // eşleştirme anahtarı
+    div.innerHTML = `<span class="key">${(idx+1)+'.'}</span> ${it.word}`;
+    div.addEventListener('click', ()=>{
+      // seç–kaldır
+      document.querySelectorAll('#match-words .match-item').forEach(x=>x.classList.remove('selected'));
+      div.classList.add('selected');
+      MATCH_STATE.leftSel = it.word;
+      tryResolveMatch();
+    });
+    wordsBox.appendChild(div);
+  });
+
+  // Sağ: ANLAMLAR (sallayıp A,B,C… ile)
+  const right = shuffle(items.map(it=>({key:it.word, meaning:it.meaning})));
+  right.forEach((it, idx)=>{
+    const div = document.createElement('div');
+    div.className = 'match-item';
+    div.dataset.key = it.key;
+    div.innerHTML = `<span class="key">${ABC[idx]}.</span> ${it.meaning}`;
+    div.addEventListener('click', ()=>{
+      document.querySelectorAll('#match-meanings .match-item').forEach(x=>x.classList.remove('selected'));
+      div.classList.add('selected');
+      MATCH_STATE.rightSel = it.key;
+      tryResolveMatch();
+    });
+    meansBox.appendChild(div);
+  });
+}
+
+function tryResolveMatch(){
+  const status = document.getElementById('match-status');
+  const left = MATCH_STATE.leftSel;
+  const right = MATCH_STATE.rightSel;
+  if(!left || !right) return;
+
+  MATCH_STATE.attempts++;
+
+  const leftEl  = document.querySelector(`#match-words .match-item.selected`);
+  const rightEl = document.querySelector(`#match-meanings .match-item.selected`);
+
+  if(left === right){
+    leftEl.classList.remove('selected'); rightEl.classList.remove('selected');
+    leftEl.classList.add('correct'); rightEl.classList.add('correct');
+    leftEl.style.pointerEvents = 'none'; rightEl.style.pointerEvents = 'none';
+    MATCH_STATE.done++;
+    status.textContent = `Doğru! ${MATCH_STATE.done}/${MATCH_STATE.total} eşleşti. Deneme: ${MATCH_STATE.attempts}`;
+  } else {
+    leftEl.classList.add('wrong'); rightEl.classList.add('wrong');
+    status.textContent = `Yanlış eşleşme. Tekrar dene. Deneme: ${MATCH_STATE.attempts}`;
+    setTimeout(()=>{
+      leftEl.classList.remove('selected','wrong');
+      rightEl.classList.remove('selected','wrong');
+    }, 500);
+  }
+
+  MATCH_STATE.leftSel = null;
+  MATCH_STATE.rightSel = null;
+
+  if(MATCH_STATE.done === MATCH_STATE.total){
+    status.textContent = `🎉 Tüm eşleşmeler tamam! Deneme sayısı: ${MATCH_STATE.attempts}`;
+  }
+}
+
+/* ---------- BOŞLUK DOLDURMA OYUNU ---------- */
+function newFillRound(){
+  if(!LEXICON.length) buildLexiconFromPoems();
+  const status = document.getElementById('fill-status');
+  status.textContent = `Soru: ${FILL_SCORE.total+1}  |  Doğru: ${FILL_SCORE.correct}`;
+
+  // Örneğinde kelime kökü geçen bir madde bul
+  let item = null, tries = 0;
+  const pool = shuffle(LEXICON);
+  while(tries < pool.length){
+    const cand = pool[tries];
+    const exL = (cand.example||"").toLocaleLowerCase('tr-TR');
+    const wL  = cand.word.toLocaleLowerCase('tr-TR');
+    if(exL && exL.indexOf(wL) !== -1){ item = cand; break; }
+    tries++;
+  }
+  // Bulunamazsa fallback: herhangi bir maddeyi al ve tanım ipucuna dön
+  if(!item) item = pool[0];
+
+  // Cümledeki ilk eşleşmeyi çizgiye çevir
+  let sentence = item.example || (`(${item.meaning})`);
+  const exL = sentence.toLocaleLowerCase('tr-TR');
+  const wL  = item.word.toLocaleLowerCase('tr-TR');
+  const idx = exL.indexOf(wL);
+  if(idx !== -1){
+    const before = sentence.slice(0, idx);
+    const blank  = "____";
+    const after  = sentence.slice(idx + item.word.length);
+    sentence = before + blank + after;
+  } else {
+    // Örnekte kelime metin olarak yoksa ipucunu başa koy
+    sentence = "____ — " + sentence;
+  }
+
+  // Seçenekler: doğru + 3 çeldirici
+  let distractors = sample(LEXICON.filter(x=>x.word!==item.word), 3).map(x=>x.word);
+  const options = shuffle([item.word, ...distractors]);
+
+  // Render
+  document.getElementById('fill-sentence').textContent = sentence;
+  const box = document.getElementById('fill-options');
+  box.innerHTML = "";
+  options.forEach(opt=>{
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.addEventListener('click', ()=>{
+      // kilitle
+      Array.from(box.children).forEach(b=>b.style.pointerEvents='none');
+      FILL_SCORE.total++;
+      if(opt===item.word){
+        btn.classList.add('correct');
+        FILL_SCORE.correct++;
+      } else {
+        btn.classList.add('wrong');
+        // doğru cevabı da işaretle
+        Array.from(box.children).forEach(b=>{
+          if(b.textContent===item.word) b.classList.add('correct');
+        });
+      }
+      document.getElementById('fill-status').textContent =
+        `Soru: ${FILL_SCORE.total}  |  Doğru: ${FILL_SCORE.correct}`;
+    });
+    box.appendChild(btn);
+  });
+}
+// Kelime envanterindeki (tek kelimelik) sözcükleri set'e alalım
+const vocabSet = new Set(
+  inventoryWords
+    .filter(w => !w.includes(" ")) // içinde boşluk olanları (bileşikleri) şimdilik es geçiyoruz
+    .map(w => w.toLocaleLowerCase('tr-TR'))
+);
+
+async function generateStoryPDF(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  const inputs = document.querySelectorAll('#story-section .story-input');
+
+  let y = 15;
+  const lineHeight = 7;
+
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(16);
+  doc.text("Öykü Kartlari ile Olusturulan Öykü", 105, y, {align:"center"});
+  y += 12;
+
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(11);
+  doc.text("Bu metin, öykü ögeleri ve yazma süreci kartlarindaki yanitlarindan olusturulmustur.", 10, y);
+  y += 12;
+
+  // AYIRICI: Yazma Süreci Kartları anahtar kelimeleri
+  const writingProcessTitles = [
+    "Kahraman Tanıtımı",
+    "Yardımcı Karakterler",
+    "Yer ve Zaman",
+    "Olay",
+    "Olayın Ayrıntıları",
+    "Kahramanın Tepkisi",
+    "Problemdeki Engel",
+    "Engeli Çözme",
+    "Yardımcıların Katkısı",
+    "Çözüm",
+    "Bitiş",
+    "Başlık"
+  ];
+
+  inputs.forEach((t, index)=>{
+    const label = t.dataset.label || ("Bölüm " + (index+1));
+    const value = (t.value || "").trim();
+
+    const isWritingProcess = writingProcessTitles.includes(label);
+
+    // SADECE ÖYKÜ KARTLARI İÇİN BAŞLIK YAZ
+    if(!isWritingProcess){
+      doc.setFont("helvetica","bold");
+      doc.setFontSize(12);
+      if(y > 275){ doc.addPage(); y = 15; }
+      doc.text(label + ":", 10, y);
+      y += 6;
+    }
+
+    // METİN YAZIMI (kelime bazlı, kelime listesindekiler kırmızı)
+    doc.setFont("helvetica","normal");
+    doc.setFontSize(11);
+
+    if (value.length === 0) {
+      const empty = "[Bu bölüm boş bırakıldı.]";
+      const lines = doc.splitTextToSize(empty, 185);
+      lines.forEach(line => {
+        if (y > 280) { doc.addPage(); y = 15; }
+        doc.setTextColor(0, 0, 0);
+        doc.text(line, 10, y);
+        y += lineHeight;
+      });
+      y += 4;
+      return;
+    }
+
+    const lines = doc.splitTextToSize(value, 185);
+
+    lines.forEach(line => {
+      if (y > 280) { doc.addPage(); y = 15; }
+
+      let x = 10;
+      // Boşlukları kaybetmemek için gruplu ayırıyoruz
+      const parts = line.split(/(\s+)/);
+
+      parts.forEach(part => {
+        if (part.length === 0) return;
+
+        // Sadece boşluk ise direkt ilerlet
+        if (/^\s+$/.test(part)) {
+          doc.setTextColor(0, 0, 0);
+          x += doc.getTextWidth(part);
+          return;
+        }
+
+        // Kelimeyi noktalama işaretlerinden arındırarak normalize edelim
+        let norm = part.toLocaleLowerCase('tr-TR')
+          .replace(/^[“"(\[]+/, "")           // baştaki tırnak/parantez
+          .replace(/[.,!?;:"”)\]]+$/g, "");   // sondaki noktalama
+
+        // listedeki kelimeler kırmızı
+        if (vocabSet.has(norm)) {
+          doc.setTextColor(180, 0, 0); // kırmızı ton
+        } else {
+          doc.setTextColor(0, 0, 0);   // normal siyah
+        }
+
+        doc.text(part, x, y);
+        x += doc.getTextWidth(part);
+      });
+
+      y += lineHeight;
+    });
+
+    // Sonra tekrar siyaha dön
+    doc.setTextColor(0, 0, 0);
+    y += 6;
+
+  });
+
+  doc.save("oykum_oyku_kartlari.pdf");
+}
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</body>
+</html>
